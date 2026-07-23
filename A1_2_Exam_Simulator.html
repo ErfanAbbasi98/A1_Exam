@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آزمون آلمانی A1.2 — شبیه‌ساز گوته</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap');
+:root {
+  --blue:#1a4f8a;--blue-light:#e8f0fb;--blue-mid:#2e6fc4;
+  --gold:#c8941a;--gold-light:#fdf3dc;
+  --green:#1a7a45;--green-light:#e6f7ee;
+  --red:#b52b2b;--red-light:#fdeaea;
+  --purple:#5c3d9e;--purple-light:#f0ebfc;
+  --teal:#0f6e56;--teal-light:#e1f5ee;
+  --gray:#4a4a4a;--gray-light:#f5f5f5;
+  --border:#ddd;--white:#fff;--text:#222;--radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Vazirmatn',sans-serif;background:#f0f4fa;color:var(--text);min-height:100vh;}
+.screen{display:none;}.screen.active{display:block;}
+
+/* HOME */
+#home{min-height:100vh;background:linear-gradient(135deg,#2d0a6e 0%,#5c3d9e 60%,#8b5cf6 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem;text-align:center;}
+.home-badge{background:rgba(255,255,255,0.15);color:#fff;font-size:11px;padding:4px 14px;border-radius:20px;margin-bottom:1.25rem;letter-spacing:1px;font-weight:600;}
+#home h1{color:#fff;font-size:clamp(20px,5vw,34px);font-weight:700;margin-bottom:6px;}
+#home h1 span{color:#ffd166;}
+#home>p{color:rgba(255,255,255,0.8);font-size:14px;margin-bottom:2.5rem;max-width:400px;line-height:1.7;}
+.exam-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;width:100%;max-width:820px;margin-bottom:2rem;}
+.exam-card{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:1.5rem 1.25rem;cursor:pointer;transition:all .2s;text-align:right;}
+.exam-card:hover{background:rgba(255,255,255,0.2);transform:translateY(-3px);border-color:#ffd166;}
+.exam-card .card-icon{font-size:28px;margin-bottom:8px;}
+.exam-card h3{color:#fff;font-size:15px;margin-bottom:4px;}
+.exam-card p{color:rgba(255,255,255,0.7);font-size:12px;line-height:1.5;}
+.card-meta{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+.meta-tag{font-size:10px;background:rgba(255,209,102,0.2);color:#ffd166;padding:2px 8px;border-radius:10px;font-weight:600;}
+
+/* EXAM */
+#exam{max-width:800px;margin:0 auto;padding:1rem;min-height:100vh;}
+.exam-topbar{background:var(--purple);color:#fff;border-radius:var(--radius);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px;}
+.exam-topbar .exam-title{font-size:13px;font-weight:600;}
+.exam-meta{display:flex;gap:12px;align-items:center;font-size:12px;}
+.timer{background:rgba(255,255,255,0.2);padding:4px 12px;border-radius:20px;font-weight:700;font-size:14px;letter-spacing:1px;}
+.timer.warning{background:#c8941a;}.timer.danger{background:#b52b2b;animation:pulse .5s infinite alternate;}
+@keyframes pulse{from{opacity:1}to{opacity:.7}}
+.progress-wrap{background:#fff;border-radius:var(--radius);padding:10px 16px;margin-bottom:1rem;border:1px solid var(--border);}
+.progress-bar-outer{background:#e0e0e0;border-radius:10px;height:6px;overflow:hidden;margin-bottom:6px;}
+.progress-bar-inner{background:linear-gradient(90deg,var(--purple),var(--gold));height:100%;border-radius:10px;transition:width .4s;}
+.progress-label{font-size:11px;color:#888;display:flex;justify-content:space-between;}
+.section-header{background:var(--purple-light);border-right:4px solid var(--purple);border-radius:0 var(--radius) var(--radius) 0;padding:10px 14px;margin-bottom:1rem;}
+.section-header h2{font-size:14px;font-weight:700;color:var(--purple);margin-bottom:2px;}
+.section-header p{font-size:12px;color:#666;}
+.question-block{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;transition:border-color .2s;}
+.question-block.answered{border-color:var(--purple);}
+.question-block.correct{border-color:var(--green);background:var(--green-light);}
+.question-block.wrong{border-color:var(--red);background:var(--red-light);}
+.q-num{font-size:11px;font-weight:700;color:var(--purple);background:var(--purple-light);padding:2px 8px;border-radius:10px;display:inline-block;margin-bottom:8px;}
+.q-text{font-size:14px;font-weight:600;margin-bottom:12px;line-height:1.6;}
+.q-text.de{direction:ltr;text-align:left;font-family:Arial,sans-serif;}
+.options{display:flex;flex-direction:column;gap:8px;}
+.option{display:flex;align-items:center;gap:10px;padding:9px 13px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s;font-size:13px;background:var(--white);direction:ltr;text-align:left;font-family:Arial,sans-serif;}
+.option:hover{border-color:var(--purple);background:var(--purple-light);}
+.option.selected{border-color:var(--purple);background:var(--purple-light);}
+.option.correct-ans{border-color:var(--green);background:var(--green-light);color:var(--green);font-weight:600;}
+.option.wrong-ans{border-color:var(--red);background:var(--red-light);color:var(--red);}
+.opt-letter{width:22px;height:22px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:#666;}
+.option.selected .opt-letter{background:var(--purple);color:#fff;}
+.option.correct-ans .opt-letter{background:var(--green);color:#fff;}
+.option.wrong-ans .opt-letter{background:var(--red);color:#fff;}
+.fill-input{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:Arial,sans-serif;direction:ltr;text-align:left;outline:none;transition:border-color .15s;}
+.fill-input:focus{border-color:var(--purple);}
+.fill-input.correct-inp{border-color:var(--green);background:var(--green-light);color:var(--green);}
+.fill-input.wrong-inp{border-color:var(--red);background:var(--red-light);color:var(--red);}
+.reading-text{background:var(--gray-light);border-right:3px solid var(--purple);border-radius:0 8px 8px 0;padding:14px 16px;margin-bottom:1rem;font-size:13px;line-height:1.9;direction:ltr;text-align:left;font-family:Arial,sans-serif;}
+.reading-text h4{font-weight:700;margin-bottom:6px;font-size:14px;color:var(--purple);}
+.feedback-box{margin-top:10px;padding:8px 12px;border-radius:8px;font-size:12px;display:none;}
+.feedback-box.show{display:block;}
+.feedback-box.correct{background:var(--green-light);color:var(--green);border:1px solid var(--green);}
+.feedback-box.wrong{background:var(--red-light);color:var(--red);border:1px solid var(--red);}
+.fb-de{direction:ltr;text-align:left;font-family:Arial,sans-serif;font-weight:600;margin-bottom:2px;}
+.fb-fa{direction:rtl;text-align:right;}
+.btn{padding:10px 22px;border-radius:8px;border:none;cursor:pointer;font-family:'Vazirmatn',sans-serif;font-size:13px;font-weight:600;transition:all .15s;}
+.btn-primary{background:var(--purple);color:#fff;}.btn-primary:hover{background:#4a2d8a;}
+.btn-secondary{background:#eee;color:var(--gray);}.btn-secondary:hover{background:#ddd;}
+.btn-gold{background:var(--gold);color:#fff;}.btn-gold:hover{background:#b07e10;}
+.exam-footer{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;margin-top:1rem;gap:10px;flex-wrap:wrap;}
+.footer-score{font-size:13px;color:#666;}.footer-score strong{color:var(--purple);}
+
+/* RESULTS */
+#results{max-width:700px;margin:0 auto;padding:1.5rem 1rem;}
+.result-header{background:linear-gradient(135deg,#2d0a6e,#5c3d9e);border-radius:14px;padding:2rem 1.5rem;text-align:center;color:#fff;margin-bottom:1.5rem;}
+.result-header h2{font-size:22px;margin-bottom:6px;}
+.result-header p{font-size:13px;opacity:.8;}
+.score-circle{width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,0.15);border:4px solid #ffd166;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:1.25rem auto;}
+.score-num{font-size:32px;font-weight:700;color:#ffd166;line-height:1;}
+.score-total{font-size:13px;color:rgba(255,255,255,0.7);}
+.grade-badge{display:inline-block;padding:5px 20px;border-radius:20px;font-size:13px;font-weight:700;margin-top:8px;}
+.grade-pass{background:#1a7a45;color:#fff;}.grade-fail{background:#b52b2b;color:#fff;}.grade-good{background:#c8941a;color:#fff;}
+.result-breakdown{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:1rem;}
+.breakdown-row{display:flex;align-items:center;padding:10px 16px;border-bottom:1px solid var(--border);gap:10px;}
+.breakdown-row:last-child{border-bottom:none;}
+.breakdown-icon{font-size:18px;}.breakdown-label{flex:1;font-size:13px;font-weight:500;}
+.breakdown-score{font-size:13px;font-weight:700;padding:3px 12px;border-radius:10px;}
+.bs-good{background:var(--green-light);color:var(--green);}.bs-mid{background:var(--gold-light);color:var(--gold);}.bs-bad{background:var(--red-light);color:var(--red);}
+.result-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.tip-box{background:var(--gold-light);border-right:3px solid var(--gold);border-radius:0 8px 8px 0;padding:8px 12px;font-size:12px;color:var(--gold);margin-bottom:10px;direction:rtl;}
+
+@media(max-width:600px){
+  .exam-cards{grid-template-columns:1fr;}
+  #home h1{font-size:18px;}
+  .q-text{font-size:13px;}
+  .option{font-size:12px;padding:8px 10px;}
+  .exam-topbar{flex-direction:column;align-items:flex-start;}
+  .exam-footer{flex-direction:column;}
+  .btn{padding:9px 16px;font-size:12px;}
+}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+  <div class="home-badge">DEUTSCHPRÜFUNG A1.2</div>
+  <h1>آزمون آلمانی <span>A1.2</span></h1>
+  <p>شبیه‌ساز آزمون‌های گوته، OSD و TELC — مطابق سرفصل کتاب Menschen A1.2</p>
+  <div class="exam-cards">
+    <div class="exam-card" onclick="startExam(0)">
+      <div class="card-icon">🏠</div>
+      <h3>آزمون ۱ — خانه و زندگی</h3>
+      <p>توصیف خانه، اثاثیه، حروف اضافه مکانی، Dativ</p>
+      <div class="card-meta"><span class="meta-tag">۲۰ سؤال</span><span class="meta-tag">۳۰ دقیقه</span><span class="meta-tag">A1.2</span></div>
+    </div>
+    <div class="exam-card" onclick="startExam(1)">
+      <div class="card-icon">⏰</div>
+      <h3>آزمون ۲ — زمان و برنامه روزانه</h3>
+      <p>ساعت، روزهای هفته، فعل‌های مدال، Modalverben</p>
+      <div class="card-meta"><span class="meta-tag">۲۰ سؤال</span><span class="meta-tag">۳۰ دقیقه</span><span class="meta-tag">A1.2</span></div>
+    </div>
+    <div class="exam-card" onclick="startExam(2)">
+      <div class="card-icon">🌍</div>
+      <h3>آزمون ۳ — شهر و جهت‌یابی</h3>
+      <p>مسیریابی، حمل‌ونقل، Imperativ، عبارات مکانی</p>
+      <div class="card-meta"><span class="meta-tag">۲۰ سؤال</span><span class="meta-tag">۳۰ دقیقه</span><span class="meta-tag">A1.2</span></div>
+    </div>
+    <div class="exam-card" onclick="startExam(3)">
+      <div class="card-icon">👨‍👩‍👧</div>
+      <h3>آزمون ۴ — جامع A1.2</h3>
+      <p>ترکیب همه مهارت‌ها: Perfekt، Dativ، مدال، مکالمه</p>
+      <div class="card-meta"><span class="meta-tag">۲۵ سؤال</span><span class="meta-tag">۴۰ دقیقه</span><span class="meta-tag">جامع</span></div>
+    </div>
+  </div>
+  <p style="color:rgba(255,255,255,0.45);font-size:11px">بعد از اتمام، جواب درست + توضیح فارسی برای هر سؤال نمایش داده می‌شه</p>
+</div>
+
+<!-- EXAM -->
+<div id="exam" class="screen">
+  <div class="exam-topbar">
+    <div class="exam-title" id="examTitle">آزمون ۱</div>
+    <div class="exam-meta">
+      <span id="timerDisplay" class="timer">30:00</span>
+      <button class="btn btn-secondary" style="font-size:11px;padding:5px 10px" onclick="confirmEnd()">پایان</button>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar-outer"><div class="progress-bar-inner" id="progressBar" style="width:0%"></div></div>
+    <div class="progress-label">
+      <span id="progressText">۰ از ۲۰</span>
+      <span id="answeredCount">۰ پاسخ داده شده</span>
+    </div>
+  </div>
+  <div id="questionsContainer"></div>
+  <div class="exam-footer">
+    <div class="footer-score">پاسخ داده: <strong id="liveScore">۰</strong> از <strong id="totalQ">۲۰</strong></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-secondary" onclick="goHome()">بازگشت</button>
+      <button class="btn btn-primary" onclick="showAllAnswers()">نمایش جواب‌ها</button>
+      <button class="btn btn-gold" onclick="submitExam()">ثبت نتیجه</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results" class="screen">
+  <div class="result-header">
+    <h2 id="resultTitle">نتیجه آزمون</h2>
+    <div class="score-circle">
+      <div class="score-num" id="scoreNum">0</div>
+      <div class="score-total" id="scoreTotalDisp">از ۲۰</div>
+    </div>
+    <div id="gradeBadge" class="grade-badge grade-pass">قبول</div>
+    <p id="resultMsg" style="margin-top:10px;font-size:13px"></p>
+  </div>
+  <div class="result-breakdown" id="breakdownContainer"></div>
+  <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:1rem">
+    <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--purple)">مرور جواب‌های اشتباه</div>
+    <div id="wrongAnswersList"></div>
+  </div>
+  <div class="result-actions">
+    <button class="btn btn-primary" onclick="goHome()">انتخاب آزمون جدید</button>
+    <button class="btn btn-gold" onclick="retakeExam()">تکرار همین آزمون</button>
+  </div>
+</div>
+
+<script>
+const EXAMS = [
+
+// ===== EXAM 1: خانه و زندگی =====
+{
+  title:"آزمون ۱ — خانه و زندگی",
+  time:1800,
+  sections:[
+    {name:"بخش ۱: درک مطلب",icon:"📖",desc:"متن رو بخون و جواب بده"},
+    {name:"بخش ۲: اثاثیه و Dativ",icon:"🛋️",desc:"گزینه درست رو انتخاب کن"},
+    {name:"بخش ۳: حروف اضافه و توصیف",icon:"✏️",desc:"جمله رو کامل کن"},
+  ],
+  questions:[
+    // READING
+    {section:0,type:"mc",
+     reading:`Ich heiße Mia und wohne in einer Wohnung in Hamburg. Meine Wohnung hat drei Zimmer: ein Schlafzimmer, ein Wohnzimmer und eine Küche. Das Badezimmer ist klein, aber das Wohnzimmer ist sehr groß und hell. Ich habe einen Tisch, vier Stühle und ein Sofa. Die Miete kostet 800 Euro pro Monat.`,
+     q:"Mia چند تا اتاق داره؟",fa:true,
+     opts:["۲ تا","۳ تا","۴ تا","۵ تا"],ans:1,
+     exp:"Meine Wohnung hat drei Zimmer.",expFa:"سه اتاق داره."},
+    {section:0,type:"mc",
+     q:"اجاره Mia چقدره؟",fa:true,
+     opts:["600 Euro","700 Euro","800 Euro","900 Euro"],ans:2,
+     exp:"Die Miete kostet 800 Euro pro Monat.",expFa:"اجاره ۸۰۰ یورو در ماهه."},
+    {section:0,type:"mc",
+     q:"کدوم اتاق کوچیکه؟",fa:true,
+     opts:["das Wohnzimmer","das Schlafzimmer","die Küche","das Badezimmer"],ans:3,
+     exp:"Das Badezimmer ist klein.",expFa:"حمام کوچیکه."},
+    // GRAMMAR - Dativ / Möbel
+    {section:1,type:"mc",
+     q:"Das Sofa steht ___ dem Wohnzimmer.",de:true,
+     opts:["in","an","auf","unter"],ans:0,
+     exp:"in dem (im) Wohnzimmer = مکان ثابت → Dativ",expFa:"برای بیان مکان ثابت از in + Dativ استفاده می‌کنیم: im Wohnzimmer"},
+    {section:1,type:"mc",
+     q:"Das Bild hängt ___ der Wand.",de:true,
+     opts:["auf","an","in","über"],ans:1,
+     exp:"an der Wand = روی دیوار (آویزان)",expFa:"an + Dativ برای چیزهایی که به دیوار آویزانه: an der Wand"},
+    {section:1,type:"mc",
+     q:"\"اجاره\" به آلمانی:",fa:true,
+     opts:["die Miete","der Mietер","das Haus","die Wohnung"],ans:0,
+     exp:"die Miete = اجاره",expFa:"die Miete = اجاره ماهانه"},
+    {section:1,type:"mc",
+     q:"Ich stelle den Stuhl ___ den Tisch.",de:true,
+     opts:["an","auf","neben","unter"],ans:2,
+     exp:"neben den Tisch = کنار میز (حرکت → Akkusativ)",expFa:"neben + Akkusativ برای بیان حرکت به کنار چیزی"},
+    {section:1,type:"mc",
+     q:"آرتیکل Dativ «der Tisch» چیه؟",fa:true,
+     opts:["der","dem","den","die"],ans:1,
+     exp:"der Tisch (مذکر) → Dativ: dem Tisch",expFa:"در حالت Dativ: der/das → dem | die → der"},
+    {section:1,type:"mc",
+     q:"Das Buch liegt ___ dem Tisch.",de:true,
+     opts:["an","in","auf","neben"],ans:2,
+     exp:"auf dem Tisch = روی میز (مکان ثابت → Dativ)",expFa:"auf + Dativ برای مکان ثابت روی سطح"},
+    {section:1,type:"mc",
+     q:"\"روشن / آفتابگیر\" به آلمانی:",fa:true,
+     opts:["dunkel","laut","hell","ruhig"],ans:2,
+     exp:"hell = روشن / آفتابگیر",expFa:"hell = روشن | dunkel = تاریک | ruhig = آرام | laut = پرسروصدا"},
+    // FILL / MC
+    {section:2,type:"fill",
+     q:"Das Sofa steht ___ dem Fenster. (vor/an/auf)",de:true,
+     ans:"vor",
+     exp:"vor dem Fenster = جلوی پنجره",expFa:"vor + Dativ = جلو"},
+    {section:2,type:"mc",
+     q:"Die Lampe hängt ___ dem Tisch.",de:true,
+     opts:["unter","über","neben","vor"],ans:1,
+     exp:"über dem Tisch = بالای میز",expFa:"über + Dativ = بالای چیزی (مکان ثابت)"},
+    {section:2,type:"fill",
+     q:"Ich wohne in ein___ Wohnung. (Dativ مؤنث)",de:true,
+     ans:"einer",
+     exp:"in einer Wohnung (die Wohnung → Dativ: einer)",expFa:"در Dativ: eine → einer (مؤنث)"},
+    {section:2,type:"mc",
+     q:"\"اتاق نشیمن\" به آلمانی:",fa:true,
+     opts:["das Schlafzimmer","das Badezimmer","das Wohnzimmer","die Küche"],ans:2,
+     exp:"das Wohnzimmer = اتاق نشیمن",expFa:"Wohn (زیستن) + Zimmer (اتاق)"},
+    {section:2,type:"mc",
+     q:"کدوم جمله درسته؟",fa:true,
+     opts:["Das Sofa steht in den Wohnzimmer.","Das Sofa steht im Wohnzimmer.","Das Sofa steht in dem Wohnzimmer nicht.","Das Sofa ist in Wohnzimmer."],ans:1,
+     exp:"im = in dem → درست برای Dativ مذکر/خنثی",expFa:"im = in + dem | das Wohnzimmer خنثیه → im Wohnzimmer"},
+    {section:2,type:"fill",
+     q:"Der Schrank steht ___ der Wand. (an/auf/in)",de:true,
+     ans:"an",
+     exp:"an der Wand = کنار دیوار (ایستاده)",expFa:"an der Wand برای چیزهایی که کنار دیوار هستن"},
+    {section:2,type:"mc",
+     q:"\"قالی / فرش\" به آلمانی:",fa:true,
+     opts:["der Vorhang","der Teppich","das Regal","die Lampe"],ans:1,
+     exp:"der Teppich = قالی / فرش",expFa:"der Teppich (مذکر) = فرش"},
+    {section:2,type:"mc",
+     q:"Wo ___ der Fernseher?",de:true,
+     opts:["steht","liegt","hängt","sitzt"],ans:0,
+     exp:"stehen برای اشیاء عمودی (تلویزیون، کمد، لامپ)",expFa:"stehen = ایستادن | liegen = دراز کشیدن | hängen = آویزان بودن"},
+    {section:2,type:"mc",
+     q:"Das Bild ___ an der Wand.",de:true,
+     opts:["steht","liegt","hängt","stellt"],ans:2,
+     exp:"hängen = آویزان بودن — برای تابلو و عکس",expFa:"hängen برای چیزهایی که آویزانه: das Bild hängt"},
+    {section:2,type:"fill",
+     q:"Meine Wohnung hat kein___ Balkon. (kein در مذکر Akkusativ)",de:true,
+     ans:"keinen",
+     exp:"kein + Akkusativ مذکر: keinen Balkon",expFa:"در Akkusativ مذکر: kein → keinen"},
+  ]
+},
+
+// ===== EXAM 2: زمان و برنامه روزانه =====
+{
+  title:"آزمون ۲ — زمان و برنامه روزانه",
+  time:1800,
+  sections:[
+    {name:"بخش ۱: درک مطلب",icon:"📖",desc:"متن رو بخون و جواب بده"},
+    {name:"بخش ۲: فعل‌های مدال",icon:"⚙️",desc:"Modalverben را به درستی صرف کن"},
+    {name:"بخش ۳: ساعت و زمان",icon:"⏰",desc:"ساعت و برنامه روزانه"},
+  ],
+  questions:[
+    // READING
+    {section:0,type:"mc",
+     reading:`Liebe Sara, ich muss dir etwas erzählen! Morgen kann ich leider nicht kommen. Ich muss um 8 Uhr aufstehen und zum Arzt gehen. Der Termin ist um 9 Uhr. Danach möchte ich einkaufen gehen. Am Nachmittag soll ich meiner Mutter helfen. Kannst du am Dienstag kommen? — Anna`,
+     q:"Anna چرا فردا نمی‌تونه بیاد؟",fa:true,
+     opts:["کار داره","دکتر داره","مدرسه داره","مسافرت میره"],ans:1,
+     exp:"Ich muss zum Arzt gehen.",expFa:"باید بره دکتر."},
+    {section:0,type:"mc",
+     q:"وقت دکتر Anna چه ساعتیه؟",fa:true,
+     opts:["um 8 Uhr","um 9 Uhr","um 10 Uhr","um 11 Uhr"],ans:1,
+     exp:"Der Termin ist um 9 Uhr.",expFa:"وقت دکتر ساعت ۹ صبحه."},
+    {section:0,type:"mc",
+     q:"Anna بعدازظهر باید چیکار کنه؟",fa:true,
+     opts:["به دکتر بره","خرید کنه","به مادرش کمک کنه","سارا رو ببینه"],ans:2,
+     exp:"Am Nachmittag soll ich meiner Mutter helfen.",expFa:"باید به مادرش کمک کنه."},
+    // MODAL VERBS
+    {section:1,type:"mc",
+     q:"Ich ___ morgen nicht kommen. (müssen — نفی)",de:true,
+     opts:["muss nicht","muss","musst","müssen"],ans:0,
+     exp:"ich muss nicht = نباید / نمی‌تونم (اجبار نیست)",expFa:"müssen نفی: ich muss nicht = اجبار نیست"},
+    {section:1,type:"mc",
+     q:"___ du Deutsch sprechen?",de:true,
+     opts:["Kannst","Kann","Können","Musst"],ans:0,
+     exp:"du → kannst (können در du)",expFa:"können برای du: kannst — Kannst du...?"},
+    {section:1,type:"mc",
+     q:"Er ___ morgen früh aufstehen.",de:true,
+     opts:["muss","musst","müssen","müsst"],ans:0,
+     exp:"er → muss (müssen در er/sie)",expFa:"müssen برای er/sie: muss"},
+    {section:1,type:"mc",
+     q:"Ich ___ ein Glas Wasser. (möchten — خواستن مؤدبانه)",de:true,
+     opts:["möchtest","möchte","möchten","will"],ans:1,
+     exp:"ich → möchte",expFa:"möchten برای ich: möchte — مؤدبانه‌ترین راه درخواست"},
+    {section:1,type:"mc",
+     q:"تفاوت müssen و sollen چیه؟",fa:true,
+     opts:["هر دو یه معنی دارن","müssen = اجبار درونی | sollen = دستور از دیگران","müssen = توانستن | sollen = باید","هر دو برای آینده‌ست"],ans:1,
+     exp:"müssen = ich muss (اجبار) | sollen = jemand sagt mir (تکلیف)",expFa:"müssen = خودت احساس اجبار می‌کنی | sollen = کسی دیگه‌ای گفته باید"},
+    {section:1,type:"mc",
+     q:"Wir ___ hier nicht rauchen!",de:true,
+     opts:["dürfen nicht","können nicht","müssen nicht","wollen nicht"],ans:0,
+     exp:"dürfen nicht = اجازه نداریم (ممنوع)",expFa:"dürfen nicht = مجاز نیست | müssen nicht = اجبار نیست (فرق مهم!)"},
+    {section:1,type:"mc",
+     q:"فعل مدال در جمله کجا میاد؟",fa:true,
+     opts:["آخر جمله","اول جمله","جایگاه دوم (Verb 2)","قبل از فاعل"],ans:2,
+     exp:"Ich MUSS morgen früh aufstehen. — فعل مدال جایگاه 2 دارد",expFa:"فعل مدال = جایگاه ۲ | مصدر اصلی = آخر جمله"},
+    // TIME
+    {section:2,type:"mc",
+     q:"\"ربع به ده\" به آلمانی:",fa:true,
+     opts:["Viertel nach zehn","Viertel vor zehn","halb zehn","zehn Uhr"],ans:1,
+     exp:"Viertel vor zehn = ۹:۴۵",expFa:"Viertel vor = ربع قبل از | Viertel nach = ربع بعد از"},
+    {section:2,type:"mc",
+     q:"\"نه و نیم\" به آلمانی:",fa:true,
+     opts:["halb neun","halb zehn","neun Uhr dreißig","Viertel nach neun"],ans:1,
+     exp:"halb zehn = نه و نیم (نیمه‌ای از ده که گذشته)",expFa:"halb zehn = ۹:۳۰ ← نه «halb neun» که می‌شه ۸:۳۰!"},
+    {section:2,type:"fill",
+     q:"Der Kurs beginnt ___ 9 Uhr. (حرف اضافه ساعت)",de:true,
+     ans:"um",
+     exp:"um + ساعت: Der Kurs beginnt um 9 Uhr.",expFa:"um برای بیان ساعت استفاده می‌شه"},
+    {section:2,type:"mc",
+     q:"\"چهارشنبه\" به آلمانی:",fa:true,
+     opts:["Dienstag","Donnerstag","Mittwoch","Freitag"],ans:2,
+     exp:"Mittwoch = چهارشنبه",expFa:"Mo-Di-Mi-Do-Fr-Sa-So = دوشنبه تا یکشنبه"},
+    {section:2,type:"mc",
+     q:"Ich stehe ___ 7 Uhr auf.",de:true,
+     opts:["an","in","um","bei"],ans:2,
+     exp:"um 7 Uhr = ساعت ۷",expFa:"um + ساعت برای بیان زمان دقیق"},
+    {section:2,type:"fill",
+     q:"___ Montag habe ich Deutschkurs. (روزهای هفته)",de:true,
+     ans:"Am",
+     exp:"Am Montag = روز دوشنبه",expFa:"Am + روز هفته: Am Montag، Am Dienstag..."},
+    {section:2,type:"mc",
+     q:"Können Sie ___ kommen?",de:true,
+     opts:["morgens","am Morgen","morgen","jeden Morgen"],ans:2,
+     exp:"morgen = فردا (اسم خاص با حرف بزرگ)",expFa:"morgen = فردا | morgens = هر صبح | am Morgen = صبح (اشاره به وقت)"},
+    {section:2,type:"mc",
+     q:"\"هر روز\" به آلمانی:",fa:true,
+     opts:["jeden Tag","am Tag","heute","immer Tag"],ans:0,
+     exp:"jeden Tag = هر روز",expFa:"jed- + Akkusativ: jeden Tag، jeden Montag"},
+    {section:2,type:"fill",
+     q:"Ich kann leider nicht ___. (kommen — مصدر)",de:true,
+     ans:"kommen",
+     exp:"فعل مدال + مصدر آخر: Ich kann nicht kommen.",expFa:"بعد از فعل مدال، مصدر اصلی (Infinitiv) بدون zu میاد"},
+    {section:2,type:"mc",
+     q:"Sie ___ morgen um 8 Uhr da sein.",de:true,
+     opts:["soll","sollt","sollen","sollst"],ans:0,
+     exp:"sie (مفرد) → soll",expFa:"sollen برای sie/er/es: soll"},
+  ]
+},
+
+// ===== EXAM 3: شهر و جهت‌یابی =====
+{
+  title:"آزمون ۳ — شهر و جهت‌یابی",
+  time:1800,
+  sections:[
+    {name:"بخش ۱: درک مطلب",icon:"📖",desc:"متن رو بخون و جواب بده"},
+    {name:"بخش ۲: Imperativ و مسیر",icon:"🗺️",desc:"دستور و راهنمایی مسیر"},
+    {name:"بخش ۳: حمل‌ونقل و شهر",icon:"🚌",desc:"واژگان و جملات شهری"},
+  ],
+  questions:[
+    // READING
+    {section:0,type:"mc",
+     reading:`Entschuldigung, wie komme ich zum Bahnhof? — Gehen Sie hier geradeaus, dann an der Ampel links. Der Bahnhof ist dann auf der rechten Seite, etwa 10 Minuten zu Fuß. Oder nehmen Sie die U-Bahn, Linie 3, bis Hauptbahnhof. — Vielen Dank! — Bitte schön!`,
+     q:"ایستگاه قطار در کدوم طرفه؟",fa:true,
+     opts:["سمت چپ","مستقیم","سمت راست","پشت سر"],ans:2,
+     exp:"Der Bahnhof ist auf der rechten Seite.",expFa:"ایستگاه سمت راسته."},
+    {section:0,type:"mc",
+     q:"پیاده چقدر طول می‌کشه؟",fa:true,
+     opts:["5 دقیقه","10 دقیقه","15 دقیقه","20 دقیقه"],ans:1,
+     exp:"etwa 10 Minuten zu Fuß.",expFa:"حدود ۱۰ دقیقه پیاده."},
+    {section:0,type:"mc",
+     q:"کدوم خط مترو پیشنهاد شده؟",fa:true,
+     opts:["Linie 1","Linie 2","Linie 3","Linie 4"],ans:2,
+     exp:"nehmen Sie die U-Bahn, Linie 3",expFa:"خط ۳ مترو پیشنهاد شده."},
+    // IMPERATIV
+    {section:1,type:"mc",
+     q:"\"مستقیم برو\" (du) به آلمانی:",fa:true,
+     opts:["Gehen Sie geradeaus","Gehst du geradeaus","Geh geradeaus","Gehe geradeaus"],ans:2,
+     exp:"Imperativ برای du: geh (geradeaus)! — e آخر حذف می‌شه",expFa:"Imperativ du: ریشه فعل + بدون -e | gehen → geh!"},
+    {section:1,type:"mc",
+     q:"\"بپیچید به چپ\" (Sie) به آلمانی:",fa:true,
+     opts:["Biegen links ab","Biegen Sie links ab","Bieg links ab","Links abbiegen Sie"],ans:1,
+     exp:"Imperativ Sie: فعل صرف‌شده + Sie | Biegen Sie ab!",expFa:"Imperativ رسمی (Sie): فعل + Sie + پیشوند جدا در آخر"},
+    {section:1,type:"mc",
+     q:"Entschuldigung, ___ Sie mir bitte helfen?",de:true,
+     opts:["dürfen","können","müssen","sollen"],ans:1,
+     exp:"Können Sie mir helfen? = می‌تونید کمک کنید؟",expFa:"können برای درخواست مؤدبانه"},
+    {section:1,type:"mc",
+     q:"\"در چراغ راهنمایی\" به آلمانی:",fa:true,
+     opts:["an der Kreuzung","an der Ampel","an der Brücke","am Bahnhof"],ans:1,
+     exp:"die Ampel = چراغ راهنمایی | an der Ampel = در چراغ",expFa:"die Ampel = چراغ راهنمایی"},
+    {section:1,type:"mc",
+     q:"Nehmen Sie ___ Linie 3.",de:true,
+     opts:["das","der","die","den"],ans:2,
+     exp:"die Linie → Akkusativ: die Linie (مؤنث Akk. تغییر نمی‌کنه)",expFa:"die Linie مؤنثه → Akkusativ هم die میمونه"},
+    {section:1,type:"fill",
+     q:"Gehen Sie ___ die Brücke und dann rechts. (über/durch/an)",de:true,
+     ans:"über",
+     exp:"über die Brücke = از روی پل (حرکت → Akkusativ)",expFa:"über + Akkusativ برای عبور از روی چیزی"},
+    {section:1,type:"mc",
+     q:"\"تقریباً\" به آلمانی:",fa:true,
+     opts:["genau","ungefähr / etwa","nur","sehr"],ans:1,
+     exp:"ungefähr / etwa = تقریباً",expFa:"هر دو کلمه یه معنی دارن: ungefähr و etwa"},
+    // TRANSPORT / CITY
+    {section:2,type:"mc",
+     q:"Ich fahre ___ dem Bus zur Arbeit.",de:true,
+     opts:["in","an","mit","auf"],ans:2,
+     exp:"mit dem Bus = با اتوبوس (Dativ)",expFa:"mit + Dativ برای وسیله نقلیه: mit dem Bus، mit der U-Bahn"},
+    {section:2,type:"mc",
+     q:"\"پیاده‌روی کردن\" به آلمانی:",fa:true,
+     opts:["fahren","laufen / zu Fuß gehen","fliegen","reiten"],ans:1,
+     exp:"zu Fuß gehen / laufen = پیاده رفتن",expFa:"zu Fuß gehen = پیاده رفتن — خیلی پرکاربرد"},
+    {section:2,type:"fill",
+     q:"Wo ist die nächste ___? (ایستگاه اتوبوس)",de:true,
+     ans:"Bushaltestelle",
+     exp:"die Bushaltestelle = ایستگاه اتوبوس",expFa:"Bus+Halte+Stelle = ایستگاه اتوبوس"},
+    {section:2,type:"mc",
+     q:"\"تا کجا؟\" به آلمانی:",fa:true,
+     opts:["Woher?","Wohin?","Wo?","Wie weit?"],ans:1,
+     exp:"Wohin? = به کجا؟ (جهت حرکت)",expFa:"Wo? = کجا (مکان) | Wohin? = به کجا (مقصد) | Woher? = از کجا (مبدأ)"},
+    {section:2,type:"mc",
+     q:"___ Minuten zu Fuß — welche Präposition?",de:true,
+     opts:["an","in","vor","seit"],ans:1,
+     exp:"in 10 Minuten zu Fuß = در عرض ۱۰ دقیقه پیاده",expFa:"in + مدت زمان = در عرض ... | in 10 Minuten"},
+    {section:2,type:"mc",
+     q:"\"چهارراه\" به آلمانی:",fa:true,
+     opts:["die Ampel","die Kreuzung","die Brücke","der Platz"],ans:1,
+     exp:"die Kreuzung = چهارراه",expFa:"die Kreuzung = تقاطع | die Ampel = چراغ | die Brücke = پل"},
+    {section:2,type:"fill",
+     q:"Der Bahnhof ist ___ der rechten Seite. (auf/an/in)",de:true,
+     ans:"auf",
+     exp:"auf der rechten Seite = سمت راست",expFa:"auf der rechten/linken Seite = سمت راست/چپ"},
+    {section:2,type:"mc",
+     q:"Wie weit ___ das?",de:true,
+     opts:["ist","sind","hat","haben"],ans:0,
+     exp:"Wie weit ist das? = چقدر فاصله داره؟",expFa:"Wie weit = چقدر دوره | ist = فعل sein"},
+    {section:2,type:"mc",
+     q:"\"خط مترو\" به آلمانی:",fa:true,
+     opts:["die U-Bahn-Linie","der Bus","die Straßenbahn","der Zug"],ans:0,
+     exp:"die U-Bahn-Linie = خط مترو",expFa:"U-Bahn = مترو | Linie = خط"},
+  ]
+},
+
+// ===== EXAM 4: جامع A1.2 =====
+{
+  title:"آزمون ۴ — جامع A1.2",
+  time:2400,
+  sections:[
+    {name:"بخش ۱: درک مطلب — متن بلند",icon:"📖",desc:"متن رو کامل بخون"},
+    {name:"بخش ۲: گرامر جامع",icon:"✏️",desc:"Dativ، Perfekt، مدال"},
+    {name:"بخش ۳: مکالمه و واژگان",icon:"💬",desc:"کاربردی‌ترین ساختارهای A1.2"},
+  ],
+  questions:[
+    // READING
+    {section:0,type:"mc",
+     reading:`Hallo! Ich bin Jonas. Ich wohne seit drei Monaten in München. Meine Wohnung ist klein aber schön. Sie hat ein Zimmer, eine Küche und ein Bad. Die Miete ist 650 Euro. Ich arbeite als Programmierer und muss jeden Tag mit der U-Bahn fahren. Der Weg dauert 20 Minuten. Am Wochenende möchte ich gern die Stadt erkunden. Letzte Woche bin ich in den Englischen Garten gegangen und habe viele nette Menschen getroffen.`,
+     q:"Jonas چه مدته در مونیخ زندگی می‌کنه؟",fa:true,
+     opts:["یک ماه","دو ماه","سه ماه","شش ماه"],ans:2,
+     exp:"Ich wohne seit drei Monaten in München.",expFa:"سه ماهه."},
+    {section:0,type:"mc",
+     q:"Jonas هر روز چطور سر کار می‌ره؟",fa:true,
+     opts:["پیاده","با اتوبوس","با مترو","با ماشین"],ans:2,
+     exp:"muss jeden Tag mit der U-Bahn fahren",expFa:"با مترو می‌ره."},
+    {section:0,type:"mc",
+     q:"Jonas هفته پیش کجا رفت؟",fa:true,
+     opts:["موزه","Englischer Garten","باشگاه","رستوران"],ans:1,
+     exp:"bin ich in den Englischen Garten gegangen",expFa:"رفته بود پارک Englischer Garten."},
+    {section:0,type:"mc",
+     q:"اجاره Jonas چقدره؟",fa:true,
+     opts:["550 Euro","600 Euro","650 Euro","700 Euro"],ans:2,
+     exp:"Die Miete ist 650 Euro.",expFa:"اجاره ۶۵۰ یوروه."},
+    // COMPREHENSIVE GRAMMAR
+    {section:1,type:"mc",
+     q:"Ich helfe ___ Mutter. (Dativ — die Mutter)",de:true,
+     opts:["meine","meiner","meinen","meinem"],ans:1,
+     exp:"helfen + Dativ: meiner Mutter (مؤنث Dativ)",expFa:"helfen با Dativ صرف می‌شه: meiner Mutter"},
+    {section:1,type:"mc",
+     q:"Er ___ gestern ins Kino ___. (gehen — Perfekt)",de:true,
+     opts:["hat / gegangen","ist / gegangen","hat / gehen","ist / gehen"],ans:1,
+     exp:"gehen → ist gegangen (حرکت مکانی → sein)",expFa:"gehen حرکتیه → Perfekt با sein: ist gegangen"},
+    {section:1,type:"mc",
+     q:"Wir ___ nicht laut sprechen. (ممنوع است)",de:true,
+     opts:["müssen nicht","können nicht","dürfen nicht","wollen nicht"],ans:2,
+     exp:"dürfen nicht = ممنوع است / اجازه نداریم",expFa:"dürfen nicht = ممنوع | müssen nicht = اجبار نیست (فرق!)"},
+    {section:1,type:"fill",
+     q:"Das Buch gehört ___ Lehrerin. (Dativ — die Lehrerin)",de:true,
+     ans:"der",
+     exp:"gehören + Dativ: der Lehrerin (مؤنث Dativ: die → der)",expFa:"در Dativ: die → der | Das Buch gehört der Lehrerin."},
+    {section:1,type:"mc",
+     q:"Ich ___ dir ein Geschenk ___. (mitbringen — Perfekt)",de:true,
+     opts:["habe / mitgebracht","bin / mitgebracht","habe / gebracht","bin / bringen"],ans:0,
+     exp:"mitbringen → hat mitgebracht (mit+ge+bracht)",expFa:"mitbringen بی‌قاعده‌ست: bringen → gebracht → mitgebracht"},
+    {section:1,type:"mc",
+     q:"Du ___ mehr schlafen!",de:true,
+     opts:["sollst","soll","sollt","sollen"],ans:0,
+     exp:"du → sollst (sollen در du)",expFa:"sollen برای du: sollst — یعنی کسی دیگه گفته باید"},
+    {section:1,type:"mc",
+     q:"Können Sie ___ buchstabieren?",de:true,
+     opts:["das","es","ihn","ihm"],ans:0,
+     exp:"das buchstabieren = اون رو هجی کنید",expFa:"das = it (خنثی) برای اشاره به کلمه یا چیزی ناشناخته"},
+    {section:1,type:"mc",
+     q:"کدوم Partizip II غلطه؟",fa:true,
+     opts:["geschrieben","getelefoniert","gefahren","gemacht"],ans:1,
+     exp:"telefonieren → telefoniert (نه getelefoniert — بدون ge-!)",expFa:"فعل‌های -ieren بدون ge-: telefoniert درسته، نه getelefoniert"},
+    {section:1,type:"fill",
+     q:"Sie ist ___ dem Zug nach Berlin ___. (fahren — Perfekt با mit)",de:true,
+     ans:"mit / gefahren",
+     exp:"mit dem Zug gefahren — ist + gefahren",expFa:"fahren حرکتیه → ist gefahren | mit dem Zug = با قطار"},
+    // DIALOGUE / VOCAB
+    {section:2,type:"mc",
+     q:"\"خوشحال می‌شم\" (دعوت پذیرفتن) به آلمانی:",fa:true,
+     opts:["Nein, danke.","Ja, gern!","Vielleicht.","Ich weiß nicht."],ans:1,
+     exp:"Ja, gern! = بله، خوشحالم / با کمال میل",expFa:"Ja, gern! = پذیرفتن دعوت با خوشحالی"},
+    {section:2,type:"mc",
+     q:"Ich freue mich ___ das Wochenende.",de:true,
+     opts:["auf","an","über","für"],ans:0,
+     exp:"sich freuen auf + Akkusativ = مشتاق چیزی بودن (آینده)",expFa:"freuen auf = مشتاق (برای آینده) | freuen über = خوشحال (از گذشته)"},
+    {section:2,type:"fill",
+     q:"Der Weg ___ 20 Minuten. (dauern — طول کشیدن)",de:true,
+     ans:"dauert",
+     exp:"dauern: es/der Weg dauert = طول می‌کشه",expFa:"dauern = طول کشیدن: Der Weg dauert 20 Minuten."},
+    {section:2,type:"mc",
+     q:"\"آخر هفته\" به آلمانی:",fa:true,
+     opts:["am Wochenende","in der Woche","am Montag","jeden Tag"],ans:0,
+     exp:"am Wochenende = آخر هفته",expFa:"am Wochenende — am + روزها و دوره‌های زمانی"},
+    {section:2,type:"mc",
+     q:"Ich ___ viele nette Menschen ___. (treffen — Perfekt)",de:true,
+     opts:["habe / getroffen","bin / getroffen","habe / treffen","bin / treffen"],ans:0,
+     exp:"treffen → hat getroffen (بی‌قاعده — غیرحرکتی)",expFa:"treffen بی‌قاعدست: getroffen | با haben چون حرکت مکانی نیست"},
+    {section:2,type:"mc",
+     q:"\"برنامه داری؟\" به آلمانی:",fa:true,
+     opts:["Hast du Zeit?","Hast du Hunger?","Hast du Lust?","Hast du Glück?"],ans:0,
+     exp:"Hast du Zeit? = وقت داری؟ (برای برنامه‌ریزی)",expFa:"Zeit haben = وقت داشتن | Lust haben = حال داشتن | Hunger haben = گرسنه بودن"},
+    {section:2,type:"fill",
+     q:"Er wohnt seit ___ Jahren in Deutschland. (drei → عدد)",de:true,
+     ans:"drei",
+     exp:"seit drei Jahren = از سه سال پیش (ادامه دارد)",expFa:"seit + Dativ = از ... تا الان (ادامه دارد): seit drei Jahren"},
+    {section:2,type:"mc",
+     q:"\"می‌خوام شهر رو کشف کنم\" به آلمانی:",fa:true,
+     opts:["Ich möchte die Stadt erkunden.","Ich muss die Stadt sehen.","Ich kann die Stadt kaufen.","Ich will die Stadt schlafen."],ans:0,
+     exp:"erkunden = کشف کردن / گشتن",expFa:"erkunden = جست‌وجو کردن | die Stadt erkunden = گشتن در شهر"},
+    {section:2,type:"mc",
+     q:"کدوم جمله برای دعوت صحیح‌تره؟",fa:true,
+     opts:["Du musst kommen!","Ich will, dass du kommst.","Möchtest du mitkommen?","Du sollst mitkommen!"],ans:2,
+     exp:"Möchtest du mitkommen? = مؤدبانه‌ترین دعوت",expFa:"möchten = مؤدبانه‌ترین راه برای دعوت یا درخواست"},
+  ]
+}
+];
+
+// ===== ENGINE =====
+let currentExam=null,userAnswers=[],timerInterval=null,timeLeft=0,revealed=false;
+
+function startExam(idx){
+  currentExam=EXAMS[idx];
+  userAnswers=new Array(currentExam.questions.length).fill(null);
+  revealed=false;
+  timeLeft=currentExam.time;
+  document.getElementById('examTitle').textContent=currentExam.title;
+  document.getElementById('totalQ').textContent=currentExam.questions.length;
+  renderQuestions();
+  showScreen('exam');
+  startTimer();
+  updateProgress();
+}
+
+function renderQuestions(){
+  const container=document.getElementById('questionsContainer');
+  container.innerHTML='';
+  let lastSection=-1;
+  currentExam.questions.forEach((q,i)=>{
+    if(q.section!==lastSection){
+      lastSection=q.section;
+      const sec=currentExam.sections[q.section];
+      const sh=document.createElement('div');
+      sh.className='section-header';
+      sh.innerHTML=`<h2>${sec.icon} ${sec.name}</h2><p>${sec.desc}</p>`;
+      container.appendChild(sh);
+      if(q.reading){
+        const rt=document.createElement('div');
+        rt.className='reading-text';
+        rt.innerHTML=`<h4>📄 متن:</h4>${q.reading}`;
+        container.appendChild(rt);
+      }
+    }
+    const block=document.createElement('div');
+    block.className='question-block';
+    block.id=`qblock-${i}`;
+    let html=`<span class="q-num">سؤال ${i+1}</span>`;
+    html+=`<div class="q-text${q.de?' de':''}">${q.q}</div>`;
+    if(q.type==='mc'){
+      html+=`<div class="options">`;
+      ['A','B','C','D'].forEach((l,oi)=>{
+        if(q.opts[oi]===undefined)return;
+        html+=`<div class="option" id="opt-${i}-${oi}" onclick="selectOption(${i},${oi})"><span class="opt-letter">${l}</span><span>${q.opts[oi]}</span></div>`;
+      });
+      html+=`</div>`;
+    } else {
+      html+=`<input class="fill-input" id="fill-${i}" placeholder="جواب رو اینجا بنویس..." oninput="onFillInput(${i},this.value)">`;
+    }
+    html+=`<div class="feedback-box" id="fb-${i}"><div class="fb-de" id="fb-de-${i}"></div><div class="fb-fa" id="fb-fa-${i}"></div></div>`;
+    block.innerHTML=html;
+    container.appendChild(block);
+  });
+}
+
+function selectOption(qi,oi){
+  if(revealed)return;
+  userAnswers[qi]=oi;
+  currentExam.questions[qi].opts.forEach((_,idx)=>{
+    const el=document.getElementById(`opt-${qi}-${idx}`);
+    if(el)el.classList.remove('selected');
+  });
+  const sel=document.getElementById(`opt-${qi}-${oi}`);
+  if(sel)sel.classList.add('selected');
+  document.getElementById(`qblock-${qi}`).classList.add('answered');
+  updateProgress();
+}
+
+function onFillInput(qi,val){
+  userAnswers[qi]=val.trim();
+  const block=document.getElementById(`qblock-${qi}`);
+  if(val.trim())block.classList.add('answered');
+  else block.classList.remove('answered');
+  updateProgress();
+}
+
+function updateProgress(){
+  const total=currentExam.questions.length;
+  const answered=userAnswers.filter(a=>a!==null&&a!=='').length;
+  document.getElementById('progressBar').style.width=(answered/total*100)+'%';
+  document.getElementById('progressText').textContent=`${answered} از ${total}`;
+  document.getElementById('answeredCount').textContent=`${answered} پاسخ داده شده`;
+  document.getElementById('liveScore').textContent=answered;
+}
+
+function isCorrect(q,i){
+  if(q.type==='mc') return userAnswers[i]===q.ans;
+  const uv=(userAnswers[i]||'').toLowerCase().replace(/\s+/g,' ').trim();
+  const cv=q.ans.toLowerCase().trim();
+  return uv===cv||cv.split('/').map(s=>s.trim()).includes(uv);
+}
+
+function showAllAnswers(){
+  revealed=true;
+  currentExam.questions.forEach((q,i)=>{
+    const block=document.getElementById(`qblock-${i}`);
+    const fb=document.getElementById(`fb-${i}`);
+    const fbDe=document.getElementById(`fb-de-${i}`);
+    const fbFa=document.getElementById(`fb-fa-${i}`);
+    const ok=isCorrect(q,i);
+    if(q.type==='mc'){
+      q.opts.forEach((_,oi)=>{
+        const el=document.getElementById(`opt-${i}-${oi}`);
+        if(!el)return;
+        if(oi===q.ans){el.classList.add('correct-ans');el.classList.remove('selected','wrong-ans');}
+        else if(oi===userAnswers[i]&&oi!==q.ans){el.classList.add('wrong-ans');el.classList.remove('selected');}
+      });
+    } else {
+      const inp=document.getElementById(`fill-${i}`);
+      if(inp){
+        inp.disabled=true;
+        inp.classList.add(ok?'correct-inp':'wrong-inp');
+        if(!ok)inp.value=`${userAnswers[i]||'(پاسخ داده نشد)'} → ✓ ${q.ans}`;
+      }
+    }
+    block.classList.remove('answered');
+    block.classList.add(ok?'correct':'wrong');
+    fbDe.textContent=`✓ ${q.exp}`;
+    fbFa.textContent=q.expFa;
+    fb.className=`feedback-box show ${ok?'correct':'wrong'}`;
+  });
+}
+
+function submitExam(){
+  showAllAnswers();
+  clearInterval(timerInterval);
+  const questions=currentExam.questions;
+  let correct=0;
+  questions.forEach((q,i)=>{if(isCorrect(q,i))correct++;});
+  const total=questions.length;
+  const pct=Math.round(correct/total*100);
+  document.getElementById('scoreNum').textContent=correct;
+  document.getElementById('scoreTotalDisp').textContent=`از ${total}`;
+  document.getElementById('resultTitle').textContent=currentExam.title;
+  const badge=document.getElementById('gradeBadge');
+  const msg=document.getElementById('resultMsg');
+  if(pct>=80){badge.textContent='عالی — قبول ✓';badge.className='grade-badge grade-pass';msg.textContent='آفرین! سطح A1.2 رو خوب بلدی.';}
+  else if(pct>=60){badge.textContent='متوسط — نیاز به تمرین';badge.className='grade-badge grade-good';msg.textContent='بد نبود! ولی بعضی نکات رو باید تقویت کنی.';}
+  else{badge.textContent='ضعیف — مرور کن';badge.className='grade-badge grade-fail';msg.textContent='نگران نباش! جواب‌ها رو مرور کن و دوباره امتحان بده.';}
+
+  const secScores=currentExam.sections.map(()=>({correct:0,total:0}));
+  questions.forEach((q,i)=>{
+    secScores[q.section].total++;
+    if(isCorrect(q,i))secScores[q.section].correct++;
+  });
+  const breakdown=document.getElementById('breakdownContainer');
+  breakdown.innerHTML='<div style="padding:10px 16px;font-size:13px;font-weight:700;color:var(--purple);border-bottom:1px solid var(--border)">نتیجه بخش‌ها</div>';
+  currentExam.sections.forEach((sec,si)=>{
+    const sc=secScores[si];
+    const p=sc.total?Math.round(sc.correct/sc.total*100):0;
+    const cls=p>=80?'bs-good':p>=60?'bs-mid':'bs-bad';
+    breakdown.innerHTML+=`<div class="breakdown-row"><span class="breakdown-icon">${sec.icon}</span><span class="breakdown-label">${sec.name}</span><span class="breakdown-score ${cls}">${sc.correct}/${sc.total} (${p}%)</span></div>`;
+  });
+
+  const wrongList=document.getElementById('wrongAnswersList');
+  const wrongs=questions.filter((q,i)=>!isCorrect(q,i));
+  if(!wrongs.length){
+    wrongList.innerHTML='<p style="color:var(--green);font-size:13px">🎉 همه سؤالات رو درست جواب دادی!</p>';
+  } else {
+    wrongList.innerHTML=wrongs.map(q=>`
+      <div style="margin-bottom:10px;padding:8px 12px;background:var(--red-light);border-radius:8px;border-right:3px solid var(--red)">
+        <div style="font-size:12px;color:var(--red);font-weight:600;direction:${q.de?'ltr':'rtl'};text-align:${q.de?'left':'right'};font-family:${q.de?'Arial':'inherit'};margin-bottom:3px">${q.q}</div>
+        <div style="font-size:12px;direction:ltr;text-align:left;font-family:Arial;color:var(--green);font-weight:600">✓ ${q.type==='mc'?q.opts[q.ans]:q.ans}</div>
+        <div style="font-size:11px;color:#555;margin-top:2px">${q.expFa}</div>
+      </div>`).join('');
+  }
+  showScreen('results');
+}
+
+function confirmEnd(){if(confirm('آزمون رو تموم می‌کنی؟'))submitExam();}
+
+function startTimer(){
+  clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    const m=Math.floor(timeLeft/60).toString().padStart(2,'0');
+    const s=(timeLeft%60).toString().padStart(2,'0');
+    const el=document.getElementById('timerDisplay');
+    el.textContent=`${m}:${s}`;
+    el.className='timer'+(timeLeft<=300?(timeLeft<=60?' danger':' warning'):'');
+    if(timeLeft<=0){clearInterval(timerInterval);submitExam();}
+  },1000);
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function goHome(){clearInterval(timerInterval);showScreen('home');}
+function retakeExam(){const idx=EXAMS.indexOf(currentExam);startExam(idx);}
+</script>
+</body>
+</html>

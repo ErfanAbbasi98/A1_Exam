@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آزمون آلمانی A1.1 — شبیه‌ساز گوته</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --blue: #1a4f8a;
+  --blue-light: #e8f0fb;
+  --blue-mid: #2e6fc4;
+  --gold: #c8941a;
+  --gold-light: #fdf3dc;
+  --green: #1a7a45;
+  --green-light: #e6f7ee;
+  --red: #b52b2b;
+  --red-light: #fdeaea;
+  --gray: #4a4a4a;
+  --gray-light: #f5f5f5;
+  --border: #ddd;
+  --white: #fff;
+  --text: #222;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Vazirmatn', sans-serif;
+  background: #f0f4fa;
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ===== SCREENS ===== */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ===== HOME ===== */
+#home {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0c2d5e 0%, #1a4f8a 60%, #2e6fc4 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+.home-badge {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  font-size: 11px;
+  padding: 4px 14px;
+  border-radius: 20px;
+  margin-bottom: 1.25rem;
+  letter-spacing: 1px;
+  font-weight: 600;
+}
+#home h1 {
+  color: #fff;
+  font-size: clamp(22px, 5vw, 36px);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+#home h1 span { color: #ffd166; }
+#home p {
+  color: rgba(255,255,255,0.8);
+  font-size: 14px;
+  margin-bottom: 2.5rem;
+  max-width: 380px;
+  line-height: 1.7;
+}
+.exam-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  width: 100%;
+  max-width: 780px;
+  margin-bottom: 2rem;
+}
+.exam-card {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 14px;
+  padding: 1.5rem 1.25rem;
+  cursor: pointer;
+  transition: all .2s;
+  text-align: right;
+}
+.exam-card:hover {
+  background: rgba(255,255,255,0.2);
+  transform: translateY(-3px);
+  border-color: #ffd166;
+}
+.exam-card .card-icon { font-size: 28px; margin-bottom: 8px; }
+.exam-card h3 { color: #fff; font-size: 15px; margin-bottom: 4px; }
+.exam-card p { color: rgba(255,255,255,0.7); font-size: 12px; line-height: 1.5; }
+.exam-card .card-meta {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.exam-card .meta-tag {
+  font-size: 10px;
+  background: rgba(255,209,102,0.2);
+  color: #ffd166;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+/* ===== EXAM LAYOUT ===== */
+#exam {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 1rem;
+  min-height: 100vh;
+}
+
+.exam-topbar {
+  background: var(--blue);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.exam-topbar .exam-title { font-size: 13px; font-weight: 600; }
+.exam-topbar .exam-meta { display: flex; gap: 12px; align-items: center; font-size: 12px; }
+.timer {
+  background: rgba(255,255,255,0.2);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+.timer.warning { background: #c8941a; }
+.timer.danger { background: #b52b2b; animation: pulse .5s infinite alternate; }
+@keyframes pulse { from { opacity:1 } to { opacity:.7 } }
+
+.progress-wrap {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border);
+}
+.progress-bar-outer {
+  background: #e0e0e0;
+  border-radius: 10px;
+  height: 6px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.progress-bar-inner {
+  background: linear-gradient(90deg, var(--blue-mid), var(--gold));
+  height: 100%;
+  border-radius: 10px;
+  transition: width .4s ease;
+}
+.progress-label { font-size: 11px; color: #888; display: flex; justify-content: space-between; }
+
+.section-header {
+  background: var(--gold-light);
+  border-right: 4px solid var(--gold);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 10px 14px;
+  margin-bottom: 1rem;
+}
+.section-header h2 { font-size: 14px; font-weight: 700; color: var(--gold); margin-bottom: 2px; }
+.section-header p { font-size: 12px; color: #666; }
+
+.question-block {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  transition: border-color .2s;
+}
+.question-block.answered { border-color: var(--blue-mid); }
+.question-block.correct { border-color: var(--green); background: var(--green-light); }
+.question-block.wrong { border-color: var(--red); background: var(--red-light); }
+
+.q-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--blue);
+  background: var(--blue-light);
+  padding: 2px 8px;
+  border-radius: 10px;
+  display: inline-block;
+  margin-bottom: 8px;
+}
+.q-text {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  line-height: 1.6;
+  color: var(--text);
+}
+.q-text.de { direction: ltr; text-align: left; font-family: Arial, sans-serif; }
+.q-hint { font-size: 12px; color: #666; margin-bottom: 10px; direction: rtl; }
+
+.options { display: flex; flex-direction: column; gap: 8px; }
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 13px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all .15s;
+  font-size: 13px;
+  background: var(--white);
+  direction: ltr;
+  text-align: left;
+  font-family: Arial, sans-serif;
+}
+.option:hover { border-color: var(--blue-mid); background: var(--blue-light); }
+.option.selected { border-color: var(--blue-mid); background: var(--blue-light); }
+.option.correct-ans { border-color: var(--green); background: var(--green-light); color: var(--green); font-weight: 600; }
+.option.wrong-ans { border-color: var(--red); background: var(--red-light); color: var(--red); }
+.option .opt-letter {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: #eee;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; flex-shrink: 0;
+  color: #666;
+}
+.option.selected .opt-letter { background: var(--blue-mid); color: #fff; }
+.option.correct-ans .opt-letter { background: var(--green); color: #fff; }
+.option.wrong-ans .opt-letter { background: var(--red); color: #fff; }
+
+/* Fill in blank */
+.fill-input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: Arial, sans-serif;
+  direction: ltr;
+  text-align: left;
+  outline: none;
+  transition: border-color .15s;
+}
+.fill-input:focus { border-color: var(--blue-mid); }
+.fill-input.correct-inp { border-color: var(--green); background: var(--green-light); color: var(--green); }
+.fill-input.wrong-inp { border-color: var(--red); background: var(--red-light); color: var(--red); }
+
+/* Reading text */
+.reading-text {
+  background: var(--gray-light);
+  border-right: 3px solid var(--blue-mid);
+  border-radius: 0 8px 8px 0;
+  padding: 14px 16px;
+  margin-bottom: 1rem;
+  font-size: 13px;
+  line-height: 1.8;
+  direction: ltr;
+  text-align: left;
+  font-family: Arial, sans-serif;
+}
+.reading-text h4 { font-weight: 700; margin-bottom: 6px; font-size: 14px; color: var(--blue); }
+
+/* Feedback */
+.feedback-box {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  display: none;
+}
+.feedback-box.show { display: block; }
+.feedback-box.correct { background: var(--green-light); color: var(--green); border: 1px solid var(--green); }
+.feedback-box.wrong { background: var(--red-light); color: var(--red); border: 1px solid var(--red); }
+.feedback-box .fb-de { direction: ltr; text-align: left; font-family: Arial, sans-serif; font-weight: 600; margin-bottom: 2px; }
+.feedback-box .fb-fa { direction: rtl; text-align: right; }
+
+/* Buttons */
+.btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Vazirmatn', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all .15s;
+}
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: var(--blue-mid); }
+.btn-secondary { background: #eee; color: var(--gray); }
+.btn-secondary:hover { background: #ddd; }
+.btn-gold { background: var(--gold); color: #fff; }
+.btn-gold:hover { background: #b07e10; }
+
+.exam-footer {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.footer-score {
+  font-size: 13px;
+  color: #666;
+}
+.footer-score strong { color: var(--blue); }
+
+/* ===== RESULTS ===== */
+#results {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+.result-header {
+  background: linear-gradient(135deg, #0c2d5e, #1a4f8a);
+  border-radius: 14px;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  color: #fff;
+  margin-bottom: 1.5rem;
+}
+.result-header h2 { font-size: 22px; margin-bottom: 6px; }
+.result-header p { font-size: 13px; opacity: .8; }
+.score-circle {
+  width: 110px; height: 110px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  border: 4px solid #ffd166;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  margin: 1.25rem auto;
+}
+.score-circle .score-num { font-size: 32px; font-weight: 700; color: #ffd166; line-height: 1; }
+.score-circle .score-total { font-size: 13px; color: rgba(255,255,255,0.7); }
+.grade-badge {
+  display: inline-block;
+  padding: 5px 20px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 8px;
+}
+.grade-pass { background: #1a7a45; color: #fff; }
+.grade-fail { background: #b52b2b; color: #fff; }
+.grade-good { background: #c8941a; color: #fff; }
+
+.result-breakdown {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+.breakdown-row {
+  display: flex;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  gap: 10px;
+}
+.breakdown-row:last-child { border-bottom: none; }
+.breakdown-icon { font-size: 18px; }
+.breakdown-label { flex: 1; font-size: 13px; font-weight: 500; }
+.breakdown-score {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 3px 12px;
+  border-radius: 10px;
+}
+.bs-good { background: var(--green-light); color: var(--green); }
+.bs-mid { background: var(--gold-light); color: var(--gold); }
+.bs-bad { background: var(--red-light); color: var(--red); }
+
+.result-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px) {
+  .exam-cards { grid-template-columns: 1fr; }
+  #home h1 { font-size: 20px; }
+  .q-text { font-size: 13px; }
+  .option { font-size: 12px; padding: 8px 10px; }
+  .exam-topbar { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== HOME ===== -->
+<div id="home" class="screen active">
+  <div class="home-badge">DEUTSCHPRÜFUNG A1.1</div>
+  <h1>آزمون آلمانی <span>A1.1</span></h1>
+  <p>شبیه‌ساز آزمون‌های گوته، OSD و TELC — یکی از آزمون‌ها رو انتخاب کن و سطحت رو بسنج!</p>
+
+  <div class="exam-cards">
+    <div class="exam-card" onclick="startExam(0)">
+      <div class="card-icon">📝</div>
+      <h3>آزمون ۱ — معرفی و روزمره</h3>
+      <p>معرفی، خانواده، اشیاء، اعداد و مکالمات پایه</p>
+      <div class="card-meta">
+        <span class="meta-tag">۲۰ سؤال</span>
+        <span class="meta-tag">۳۰ دقیقه</span>
+        <span class="meta-tag">سطح: Menschen A1.1</span>
+      </div>
+    </div>
+    <div class="exam-card" onclick="startExam(1)">
+      <div class="card-icon">🏪</div>
+      <h3>آزمون ۲ — خرید و اشیاء</h3>
+      <p>گرامر کein، آرتیکل، فعل‌ها و مکالمه بازار</p>
+      <div class="card-meta">
+        <span class="meta-tag">۲۰ سؤال</span>
+        <span class="meta-tag">۳۰ دقیقه</span>
+        <span class="meta-tag">سطح: Menschen A1.1</span>
+      </div>
+    </div>
+    <div class="exam-card" onclick="startExam(2)">
+      <div class="card-icon">🚆</div>
+      <h3>آزمون ۳ — Perfekt و سفر</h3>
+      <p>زمان گذشته، فعل‌های جداشدنی و حمل‌ونقل</p>
+      <div class="card-meta">
+        <span class="meta-tag">۲۰ سؤال</span>
+        <span class="meta-tag">۳۰ دقیقه</span>
+        <span class="meta-tag">سطح: Menschen A1.1</span>
+      </div>
+    </div>
+  </div>
+  <p style="color:rgba(255,255,255,0.5);font-size:11px">بعد از اتمام آزمون، جواب‌های درست و توضیح هر سؤال رو می‌بینی</p>
+</div>
+
+<!-- ===== EXAM ===== -->
+<div id="exam" class="screen">
+  <div class="exam-topbar">
+    <div class="exam-title" id="examTitle">آزمون ۱</div>
+    <div class="exam-meta">
+      <span id="timerDisplay" class="timer">30:00</span>
+      <button class="btn btn-secondary" style="font-size:12px;padding:5px 12px" onclick="confirmEnd()">پایان آزمون</button>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="progressBar" style="width:0%"></div>
+    </div>
+    <div class="progress-label">
+      <span id="progressText">سؤال ۱ از ۲۰</span>
+      <span id="answeredCount">۰ پاسخ داده شده</span>
+    </div>
+  </div>
+
+  <div id="questionsContainer"></div>
+
+  <div class="exam-footer">
+    <div class="footer-score">امتیاز فعلی: <strong id="liveScore">۰</strong> از <strong id="totalQ">۲۰</strong></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-secondary" onclick="goHome()">بازگشت</button>
+      <button class="btn btn-primary" onclick="showAllAnswers()">نمایش جواب‌ها</button>
+      <button class="btn btn-gold" onclick="submitExam()">ثبت نتیجه</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RESULTS ===== -->
+<div id="results" class="screen">
+  <div class="result-header">
+    <h2 id="resultTitle">نتیجه آزمون</h2>
+    <div class="score-circle">
+      <div class="score-num" id="scoreNum">0</div>
+      <div class="score-total" id="scoreTotalDisp">از ۲۰</div>
+    </div>
+    <div id="gradeBadge" class="grade-badge grade-pass">قبول</div>
+    <p id="resultMsg" style="margin-top:10px"></p>
+  </div>
+
+  <div class="result-breakdown" id="breakdownContainer"></div>
+
+  <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:1rem">
+    <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--blue)">مرور جواب‌های اشتباه</div>
+    <div id="wrongAnswersList"></div>
+  </div>
+
+  <div class="result-actions">
+    <button class="btn btn-primary" onclick="goHome()">انتخاب آزمون جدید</button>
+    <button class="btn btn-gold" onclick="retakeExam()">تکرار همین آزمون</button>
+  </div>
+</div>
+
+<script>
+// ===== EXAM DATA =====
+const EXAMS = [
+
+// ===== EXAM 1: معرفی و روزمره =====
+{
+  title: "آزمون ۱ — معرفی و روزمره",
+  time: 1800,
+  sections: [
+    { name: "بخش ۱: درک مطلب", icon: "📖", desc: "متن رو بخون و به سؤالات جواب بده" },
+    { name: "بخش ۲: گرامر و واژگان", icon: "✏️", desc: "گزینه درست رو انتخاب کن" },
+    { name: "بخش ۳: تکمیل جمله", icon: "📝", desc: "جای خالی رو پر کن" },
+  ],
+  questions: [
+    // --- READING ---
+    {
+      section: 0, type: "mc",
+      reading: `Hallo! Ich heiße Sara. Ich komme aus dem Iran und wohne jetzt in Wien. Ich bin 28 Jahre alt und ledig. Ich arbeite als Lehrerin. Ich spreche Persisch und Deutsch.`,
+      q: "Sara چند سالشه؟", fa: true,
+      opts: ["۲۵ سال", "۲۸ سال", "۳۰ سال", "۲۲ سال"],
+      ans: 1,
+      exp: "در متن آمده: Ich bin 28 Jahre alt.", expFa: "سارا ۲۸ ساله‌ست."
+    },
+    {
+      section: 0, type: "mc",
+      q: "Sara به عنوان چی کار می‌کنه؟", fa: true,
+      opts: ["Ärztin", "Lehrerin", "Ingenieurin", "Studentin"],
+      ans: 1,
+      exp: "Ich arbeite als Lehrerin.", expFa: "سارا معلم هست."
+    },
+    {
+      section: 0, type: "mc",
+      q: "Sara کجا زندگی می‌کنه؟", fa: true,
+      opts: ["Berlin", "Teheran", "Wien", "München"],
+      ans: 2,
+      exp: "Ich wohne jetzt in Wien.", expFa: "سارا الان در وین زندگی می‌کنه."
+    },
+    // --- GRAMMAR ---
+    {
+      section: 1, type: "mc",
+      q: "Woher ___ Sie?", de: true,
+      opts: ["komme", "kommen", "kommst", "kommt"],
+      ans: 1,
+      exp: "Sie (رسمی) → kommen", expFa: "برای ضمیر رسمی Sie فعل به صورت kommen میاد."
+    },
+    {
+      section: 1, type: "mc",
+      q: "Ich ___ in Berlin.", de: true,
+      opts: ["wohnt", "wohnen", "wohnst", "wohne"],
+      ans: 3,
+      exp: "ich → wohne", expFa: "برای ضمیر ich فعل به صورت wohne میاد."
+    },
+    {
+      section: 1, type: "mc",
+      q: "Das ist ___ Uhr. (die Uhr)", de: true,
+      opts: ["ein", "eine", "einen", "kein"],
+      ans: 1,
+      exp: "die Uhr → eine Uhr", expFa: "چون Uhr مؤنثه (die)، از eine استفاده می‌کنیم."
+    },
+    {
+      section: 1, type: "mc",
+      q: "Er ___ Arzt von Beruf.", de: true,
+      opts: ["bin", "bist", "ist", "sind"],
+      ans: 2,
+      exp: "er → ist", expFa: "برای ضمیر er فعل sein به صورت ist میاد."
+    },
+    {
+      section: 1, type: "mc",
+      q: "کدوم جمله درسته؟", fa: true,
+      opts: ["Ich heiße Ali und komme aus Iran.", "Ich heißt Ali und kommen aus Iran.", "Ich heiße Ali und kommt aus Iran.", "Ich heißen Ali und komme aus Iran."],
+      ans: 0,
+      exp: "ich heiße / ich komme — هر دو برای ich صرف می‌شن.", expFa: "برای ضمیر ich: heiße و komme درسته."
+    },
+    {
+      section: 1, type: "mc",
+      q: "Wie ___ du?", de: true,
+      opts: ["heißen", "heiße", "heißt", "heißen"],
+      ans: 2,
+      exp: "du → heißt", expFa: "برای ضمیر du فعل heißen به صورت heißt میاد."
+    },
+    {
+      section: 1, type: "mc",
+      q: "آرتیکل کدومه؟ ___ Kind", de: true,
+      opts: ["der", "die", "das", "ein"],
+      ans: 2,
+      exp: "das Kind — اسم خنثی", expFa: "Kind خنثیه (das). پسوند -chen و بسیاری از اسم‌های کودکانه das هستن."
+    },
+    // --- FILL IN BLANK ---
+    {
+      section: 2, type: "fill",
+      q: "Ich ___ zwei Kinder. (haben)", de: true,
+      ans: "habe",
+      exp: "ich → habe", expFa: "برای ich فعل haben به صورت habe صرف می‌شه."
+    },
+    {
+      section: 2, type: "fill",
+      q: "Sie ___ aus der Türkei. (kommen)", de: true,
+      ans: "kommt",
+      exp: "sie (مفرد) → kommt", expFa: "برای she/sie (سوم شخص مفرد) فعل kommen به صورت kommt میاد."
+    },
+    {
+      section: 2, type: "fill",
+      q: "Wir ___ in München. (wohnen)", de: true,
+      ans: "wohnen",
+      exp: "wir → wohnen", expFa: "برای wir فعل wohnen بدون تغییر میاد."
+    },
+    {
+      section: 2, type: "fill",
+      q: "Der Mann ___ Ingenieur. (sein)", de: true,
+      ans: "ist",
+      exp: "er → ist", expFa: "der Mann = er → ist"
+    },
+    {
+      section: 2, type: "fill",
+      q: "Ich ___ kein Deutsch. (sprechen)", de: true,
+      ans: "spreche",
+      exp: "ich → spreche", expFa: "برای ich فعل sprechen به صورت spreche میاد."
+    },
+    {
+      section: 2, type: "mc",
+      q: "Ich bin verheiratet und ___ drei Kinder.", de: true,
+      opts: ["bin", "habe", "hat", "haben"],
+      ans: 1,
+      exp: "ich habe drei Kinder", expFa: "برای داشتن چیزی از haben استفاده می‌کنیم: ich habe."
+    },
+    {
+      section: 2, type: "mc",
+      q: "\"چقدر سالته؟\" به آلمانی:", fa: true,
+      opts: ["Wie alt bist du?", "Wie viel kostet das?", "Wo wohnst du?", "Was machst du?"],
+      ans: 0,
+      exp: "Wie alt bist du?", expFa: "Wie alt = چند ساله | bist du = هستی تو"
+    },
+    {
+      section: 2, type: "mc",
+      q: "Mein Name ___ Thomas.", de: true,
+      opts: ["bin", "bist", "ist", "sind"],
+      ans: 2,
+      exp: "Mein Name ist... → ist", expFa: "Name سوم شخص مفرده → ist"
+    },
+    {
+      section: 2, type: "fill",
+      q: "Habt ___ Kinder? (ihr)", de: true,
+      ans: "ihr",
+      exp: "Habt ihr Kinder?", expFa: "ضمیر ihr برای مخاطب جمع غیررسمی استفاده می‌شه."
+    },
+    {
+      section: 2, type: "mc",
+      q: "\"نام خانوادگی\" به آلمانی:", fa: true,
+      opts: ["der Vorname", "der Nachname", "der Name", "die Adresse"],
+      ans: 1,
+      exp: "der Nachname = نام خانوادگی", expFa: "Vorname = اسم کوچیک | Nachname = نام خانوادگی"
+    },
+  ]
+},
+
+// ===== EXAM 2: خرید و اشیاء =====
+{
+  title: "آزمون ۲ — خرید و اشیاء",
+  time: 1800,
+  sections: [
+    { name: "بخش ۱: درک مطلب", icon: "📖", desc: "متن رو بخون و جواب بده" },
+    { name: "بخش ۲: گرامر — kein و آرتیکل", icon: "✏️", desc: "گزینه درست رو انتخاب کن" },
+    { name: "بخش ۳: مکالمه و واژگان", icon: "💬", desc: "جمله رو کامل کن" },
+  ],
+  questions: [
+    // READING
+    {
+      section: 0, type: "mc",
+      reading: `Super Kugelschreiber! Er schreibt blau und macht keine Fehler. Er ist sehr praktisch und leicht. Er kostet nur 4 Euro. Kein Problem — das ist ein Sonderangebot!`,
+      q: "این خودکار چقدر قیمته؟", fa: true,
+      opts: ["۵ یورو", "۳ یورو", "۴ یورو", "۲ یورو"],
+      ans: 2,
+      exp: "Er kostet nur 4 Euro.", expFa: "قیمت ۴ یوروه."
+    },
+    {
+      section: 0, type: "mc",
+      q: "خودکار چه رنگی می‌نویسه؟", fa: true,
+      opts: ["rot", "grün", "schwarz", "blau"],
+      ans: 3,
+      exp: "Er schreibt blau.", expFa: "آبی می‌نویسه."
+    },
+    {
+      section: 0, type: "mc",
+      q: "کدوم گزینه درباره این خودکار درسته؟", fa: true,
+      opts: ["خیلی سنگینه", "اشتباه می‌کنه", "کاربردی و سبکه", "گرونه"],
+      ans: 2,
+      exp: "Er ist sehr praktisch und leicht.", expFa: "خیلی کاربردی و سبکه."
+    },
+    // GRAMMAR
+    {
+      section: 1, type: "mc",
+      q: "Ich habe ___ Buch. (کتاب ندارم)", de: true,
+      opts: ["ein", "eine", "kein", "keine"],
+      ans: 2,
+      exp: "kein Buch — das Buch → kein (خنثی/مذکر)", expFa: "برای نفی اسم خنثی یا مذکر از kein استفاده می‌شه."
+    },
+    {
+      section: 1, type: "mc",
+      q: "Ich habe ___ Tasche. (کیف ندارم)", de: true,
+      opts: ["kein", "keine", "nicht", "keinen"],
+      ans: 1,
+      exp: "keine Tasche — die Tasche → keine (مؤنث)", expFa: "برای نفی اسم مؤنث از keine استفاده می‌شه."
+    },
+    {
+      section: 1, type: "mc",
+      q: "Hier ___ ich einen Kugelschreiber.", de: true,
+      opts: ["bin", "habe", "hat", "ist"],
+      ans: 1,
+      exp: "ich habe einen Kugelschreiber", expFa: "فعل haben برای داشتن: ich habe"
+    },
+    {
+      section: 1, type: "mc",
+      q: "Das ist ___ Regenschirm. (der Regenschirm)", de: true,
+      opts: ["ein", "eine", "einen", "kein"],
+      ans: 0,
+      exp: "der Regenschirm → ein Regenschirm", expFa: "برای اسم مذکر از ein استفاده می‌شه."
+    },
+    {
+      section: 1, type: "mc",
+      q: "چرا می‌گیم \"einen Kugelschreiber\" نه \"ein\"؟", fa: true,
+      opts: ["چون Kugelschreiber مؤنثه", "چون بعد از haben آکوزاتیو میاد و der → den/einen می‌شه", "چون جمعه", "اشتباهه، باید ein باشه"],
+      ans: 1,
+      exp: "haben + Akkusativ: der → den, ein → einen", expFa: "بعد از haben حالت Akkusativ میاد: ein (مذکر) → einen"
+    },
+    {
+      section: 1, type: "mc",
+      q: "Das ist ___ teuer! (خیلی گرونه)", de: true,
+      opts: ["sehr", "zu", "nicht", "auch"],
+      ans: 1,
+      exp: "zu teuer = خیلی زیاد گرون (با معنی منفی)", expFa: "zu + صفت = بیش از حد — Das ist zu teuer = قبول نمی‌کنم"
+    },
+    {
+      section: 1, type: "mc",
+      q: "Er ___ blau. (schreiben)", de: true,
+      opts: ["schreibe", "schreibst", "schreibt", "schreiben"],
+      ans: 2,
+      exp: "er → schreibt", expFa: "برای er فعل schreiben به صورت schreibt میاد."
+    },
+    // FILL / MC
+    {
+      section: 2, type: "fill",
+      q: "Das ist ___ Sonderangebot! (ein/eine/kein)", de: true,
+      ans: "ein",
+      exp: "das Sonderangebot → ein (خنثی)", expFa: "Sonderangebot خنثیه (das) → ein Sonderangebot"
+    },
+    {
+      section: 2, type: "mc",
+      q: "\"این ارزونه\" به آلمانی:", fa: true,
+      opts: ["Das ist zu teuer.", "Das ist billig.", "Das ist zu groß.", "Das ist nicht schön."],
+      ans: 1,
+      exp: "Das ist billig.", expFa: "billig = ارزون | teuer = گرون"
+    },
+    {
+      section: 2, type: "mc",
+      q: "Sagen ___ 3 Euro? (پیشنهاد در چانه‌زنی)", de: true,
+      opts: ["ich", "wir", "Sie", "du"],
+      ans: 1,
+      exp: "Sagen wir 3 Euro? — پیشنهاد با wir", expFa: "Sagen wir = بگیم؟ — ساختار پیشنهاد دادن"
+    },
+    {
+      section: 2, type: "fill",
+      q: "Der Kugelschreiber macht ___ Fehler. (kein/keine)", de: true,
+      ans: "keine",
+      exp: "der Fehler → Akkusativ → keinen... اما در جمع: keine Fehler", expFa: "Fehler اینجا جمعه → keine Fehler"
+    },
+    {
+      section: 2, type: "mc",
+      q: "کدوم اسم مذکره (der)?", fa: true,
+      opts: ["Tasche", "Buch", "Teller", "Wohnung"],
+      ans: 2,
+      exp: "der Teller = بشقاب", expFa: "der Teller (م) | die Tasche (م) | das Buch (خ) | die Wohnung (م)"
+    },
+    {
+      section: 2, type: "mc",
+      q: "Wie ___ kostet das?", de: true,
+      opts: ["alt", "viel", "groß", "gut"],
+      ans: 1,
+      exp: "Wie viel kostet das? = چقدر می‌شه؟", expFa: "Wie viel = چقدر — برای پرسیدن قیمت"
+    },
+    {
+      section: 2, type: "mc",
+      q: "\"جاکلیدی\" به آلمانی:", fa: true,
+      opts: ["der Schlüsselanhänger", "die Tasche", "der Kugelschreiber", "das Feuerzeug"],
+      ans: 0,
+      exp: "der Schlüsselanhänger = جاکلیدی", expFa: "Schlüssel = کلید | Anhänger = آویز"
+    },
+    {
+      section: 2, type: "fill",
+      q: "Ich ___ einen Ring. (suchen)", de: true,
+      ans: "suche",
+      exp: "ich → suche", expFa: "suchen = دنبال گشتن | ich suche = دنبال می‌گردم"
+    },
+    {
+      section: 2, type: "mc",
+      q: "Das ist nicht ___. Das ist ein Sonderangebot!", de: true,
+      opts: ["billig", "teuer", "schön", "klein"],
+      ans: 1,
+      exp: "Das ist nicht teuer = گرون نیست", expFa: "فروشنده می‌گه گرون نیست — پس \"nicht teuer\" درسته."
+    },
+    {
+      section: 2, type: "mc",
+      q: "\"فنجان\" به آلمانی:", fa: true,
+      opts: ["der Teller", "das Glas", "die Tasse", "die Flasche"],
+      ans: 2,
+      exp: "die Tasse = فنجان", expFa: "die Tasse (مؤنث) = فنجان"
+    },
+  ]
+},
+
+// ===== EXAM 3: Perfekt و سفر =====
+{
+  title: "آزمون ۳ — Perfekt و سفر",
+  time: 1800,
+  sections: [
+    { name: "بخش ۱: درک مطلب", icon: "📖", desc: "متن رو بخون و جواب بده" },
+    { name: "بخش ۲: Perfekt و فعل‌های جداشدنی", icon: "✏️", desc: "فرم درست رو انتخاب کن" },
+    { name: "بخش ۳: جملات کامل", icon: "📝", desc: "جمله رو تکمیل کن" },
+  ],
+  questions: [
+    // READING
+    {
+      section: 0, type: "mc",
+      reading: `Liebe Anja, ich habe heute viel gemacht! Ich habe am Morgen eingekauft und dann habe ich meine Mutter angerufen. Am Nachmittag bin ich mit dem Zug nach Wien gefahren. Ich bin um 15 Uhr angekommen. Es war super! — Michi`,
+      q: "Michi با چه وسیله‌ای به وین رفت؟", fa: true,
+      opts: ["mit dem Bus", "mit dem Auto", "mit dem Zug", "zu Fuß"],
+      ans: 2,
+      exp: "bin ich mit dem Zug nach Wien gefahren", expFa: "با قطار رفت."
+    },
+    {
+      section: 0, type: "mc",
+      q: "Michi چه ساعتی رسید؟", fa: true,
+      opts: ["um 13 Uhr", "um 15 Uhr", "um 17 Uhr", "um 10 Uhr"],
+      ans: 1,
+      exp: "Ich bin um 15 Uhr angekommen.", expFa: "ساعت ۱۵ رسید."
+    },
+    {
+      section: 0, type: "mc",
+      q: "Michi صبح چیکار کرد؟", fa: true,
+      opts: ["آنروف زد", "خرید کرد", "ارکستر تمرین کرد", "کار کرد"],
+      ans: 1,
+      exp: "Ich habe am Morgen eingekauft.", expFa: "صبح خرید کرد."
+    },
+    // GRAMMAR
+    {
+      section: 1, type: "mc",
+      q: "Ich ___ gestern viel ___. (machen — Perfekt)", de: true,
+      opts: ["habe / gemacht", "bin / gemacht", "habe / macht", "bin / machen"],
+      ans: 0,
+      exp: "haben + gemacht — machen منظمه: ge+mach+t", expFa: "fعل machen منظمه → Perfekt: habe gemacht"
+    },
+    {
+      section: 1, type: "mc",
+      q: "Er ___ nach Berlin ___. (fahren — Perfekt)", de: true,
+      opts: ["hat / gefahren", "ist / gefahren", "hat / fahren", "ist / fahrt"],
+      ans: 1,
+      exp: "sein + gefahren — fahren حرکت مکانی است → ist", expFa: "فعل‌های حرکتی مثل fahren با sein صرف می‌شن در Perfekt"
+    },
+    {
+      section: 1, type: "mc",
+      q: "Ich ___ meine Mutter ___. (anrufen — Perfekt)", de: true,
+      opts: ["habe / angerufen", "bin / angerufen", "habe / anrufen", "habe / gerufen"],
+      ans: 0,
+      exp: "anrufen → hat angerufen | پیشوند: an+ge+rufen", expFa: "فعل‌های جداشدنی: پیشوند + ge + ریشه | an+ge+rufen"
+    },
+    {
+      section: 1, type: "mc",
+      q: "Partizip II فعل einkaufen چیه؟", de: true,
+      opts: ["eingekauft", "geinkauft", "einkaufen", "gekauft"],
+      ans: 0,
+      exp: "einkaufen → eingekauft (ein+ge+kauft)", expFa: "جداشدنی: پیشوند + ge + ریشه → ein+ge+kauft"
+    },
+    {
+      section: 1, type: "mc",
+      q: "Partizip II فعل telefonieren چیه؟", de: true,
+      opts: ["getelefoniert", "telefoniert", "telefonieren", "telefonert"],
+      ans: 1,
+      exp: "telefonieren → telefoniert (بدون ge- !)", expFa: "فعل‌های -ieren بدون ge- هستن: telefoniert"
+    },
+    {
+      section: 1, type: "mc",
+      q: "Der Zug ___ um 9 Uhr ___. (abfahren)", de: true,
+      opts: ["hat / abgefahren", "ist / abgefahren", "hat / gefahren", "ist / fahren"],
+      ans: 1,
+      exp: "abfahren → ist abgefahren (حرکت مکانی)", expFa: "abfahren = حرکت کردن → با sein در Perfekt"
+    },
+    {
+      section: 1, type: "mc",
+      q: "Ich ___ in Frankfurt ___. (umsteigen)", de: true,
+      opts: ["habe / umgestiegen", "bin / umgestiegen", "bin / gestiegen", "habe / gestiegen"],
+      ans: 1,
+      exp: "umsteigen → bin umgestiegen", expFa: "umsteigen = تعویض وسیله | حرکتیه → ist/bin"
+    },
+    // FILL / MC
+    {
+      section: 2, type: "fill",
+      q: "Ich ___ heute Nachmittag ferngesehen. (haben/sein)", de: true,
+      ans: "habe",
+      exp: "fernsehen → habe ferngesehen (غیرحرکتی → haben)", expFa: "fernsehen با haben صرف می‌شه چون حرکت مکانی نیست."
+    },
+    {
+      section: 2, type: "mc",
+      q: "فعل جداشدنی کدومه؟", fa: true,
+      opts: ["verstehen", "beginnen", "anrufen", "telefonieren"],
+      ans: 2,
+      exp: "anrufen = an+rufen (جداشدنی)", expFa: "anrufen جداشدنیه: Ich rufe an. | بقیه جدانشدنی هستن."
+    },
+    {
+      section: 2, type: "mc",
+      q: "Der Zug ___ um 10 Uhr in Wien an. (ankommen)", de: true,
+      opts: ["kommt", "kommen", "komme", "kommst"],
+      ans: 0,
+      exp: "der Zug (er) → kommt an", expFa: "فعل جداشدنی ankommen: der Zug kommt ... an"
+    },
+    {
+      section: 2, type: "fill",
+      q: "Ich habe Babs zum Mittagessen ___. (einladen — Partizip II)", de: true,
+      ans: "eingeladen",
+      exp: "einladen → eingeladen (ein+ge+laden)", expFa: "einladen جداشدنی و بی‌قاعده‌ست: eingeladen"
+    },
+    {
+      section: 2, type: "mc",
+      q: "\"سوار شدن\" به آلمانی:", fa: true,
+      opts: ["aussteigen", "umsteigen", "einsteigen", "aufsteigen"],
+      ans: 2,
+      exp: "einsteigen = سوار شدن", expFa: "ein = داخل | steigen = قدم گذاشتن → einsteigen = سوار شدن"
+    },
+    {
+      section: 2, type: "mc",
+      q: "Wir ___ gestern viel ___. (lachen)", de: true,
+      opts: ["haben / gelacht", "sind / gelacht", "haben / lacht", "sind / lachen"],
+      ans: 0,
+      exp: "lachen → haben gelacht (منظم، غیرحرکتی)", expFa: "lachen منظمه: ge+lach+t | با haben"
+    },
+    {
+      section: 2, type: "fill",
+      q: "Er ___ mir eine Mail ___. (schreiben — Perfekt با er)", de: true,
+      ans: "hat geschrieben",
+      exp: "schreiben → hat geschrieben (بی‌قاعده)", expFa: "schreiben بی‌قاعده‌ست → geschrieben (نه geschreibt)"
+    },
+    {
+      section: 2, type: "mc",
+      q: "کدوم جمله Perfekt صحیح داره؟", fa: true,
+      opts: [
+        "Ich bin viel gearbeitet.",
+        "Ich habe nach Berlin gefahren.",
+        "Ich habe eingekauft.",
+        "Ich bin eingekauft."
+      ],
+      ans: 2,
+      exp: "einkaufen → habe eingekauft ✓", expFa: "einkaufen حرکت مکانی نیست → haben | nicht sein"
+    },
+    {
+      section: 2, type: "mc",
+      q: "\"دنبالم اومد\" به آلمانی (er - abholen):", fa: true,
+      opts: ["Er hat mich abgeholt.", "Er ist mich abgeholt.", "Er hat mich geholt.", "Er holt mich ab."],
+      ans: 0,
+      exp: "abholen → hat abgeholt (ab+ge+holt)", expFa: "abholen با haben صرف می‌شه: hat abgeholt"
+    },
+    {
+      section: 2, type: "mc",
+      q: "Ich ___ um 7 Uhr ___. (aufstehen — Perfekt)", de: true,
+      opts: ["habe / aufgestanden", "bin / aufgestanden", "bin / gestanden", "habe / gestanden"],
+      ans: 1,
+      exp: "aufstehen → bin aufgestanden (حرکت وضعیتی → sein)", expFa: "aufstehen تغییر وضعیته → با sein صرف می‌شه"
+    },
+  ]
+}
+];
+
+// ===== STATE =====
+let currentExam = null;
+let userAnswers = [];
+let timerInterval = null;
+let timeLeft = 0;
+let revealed = false;
+
+function startExam(idx) {
+  currentExam = EXAMS[idx];
+  userAnswers = new Array(currentExam.questions.length).fill(null);
+  revealed = false;
+  timeLeft = currentExam.time;
+
+  document.getElementById('examTitle').textContent = currentExam.title;
+  document.getElementById('totalQ').textContent = currentExam.questions.length;
+
+  renderQuestions();
+  showScreen('exam');
+  startTimer();
+  updateProgress();
+}
+
+function renderQuestions() {
+  const container = document.getElementById('questionsContainer');
+  container.innerHTML = '';
+  const questions = currentExam.questions;
+  let lastSection = -1;
+
+  questions.forEach((q, i) => {
+    // Section header
+    if (q.section !== lastSection) {
+      lastSection = q.section;
+      const sec = currentExam.sections[q.section];
+      const sh = document.createElement('div');
+      sh.className = 'section-header';
+      sh.innerHTML = `<h2>${sec.icon} ${sec.name}</h2><p>${sec.desc}</p>`;
+      container.appendChild(sh);
+
+      // Reading text if exists
+      if (q.reading) {
+        const rt = document.createElement('div');
+        rt.className = 'reading-text';
+        rt.innerHTML = `<h4>متن:</h4>${q.reading}`;
+        container.appendChild(rt);
+      }
+    }
+
+    const block = document.createElement('div');
+    block.className = 'question-block';
+    block.id = `qblock-${i}`;
+
+    let html = `<span class="q-num">سؤال ${i+1}</span>`;
+    html += `<div class="q-text${q.de ? ' de' : ''}">${q.q}</div>`;
+
+    if (q.type === 'mc') {
+      html += `<div class="options">`;
+      const letters = ['A','B','C','D'];
+      q.opts.forEach((opt, oi) => {
+        html += `<div class="option" id="opt-${i}-${oi}" onclick="selectOption(${i},${oi})">
+          <span class="opt-letter">${letters[oi]}</span>
+          <span>${opt}</span>
+        </div>`;
+      });
+      html += `</div>`;
+    } else {
+      html += `<input class="fill-input" id="fill-${i}" placeholder="جواب رو اینجا بنویس..." oninput="onFillInput(${i}, this.value)">`;
+    }
+
+    html += `<div class="feedback-box" id="fb-${i}">
+      <div class="fb-de" id="fb-de-${i}"></div>
+      <div class="fb-fa" id="fb-fa-${i}"></div>
+    </div>`;
+
+    block.innerHTML = html;
+    container.appendChild(block);
+  });
+}
+
+function selectOption(qi, oi) {
+  if (revealed) return;
+  userAnswers[qi] = oi;
+  // Clear selection
+  currentExam.questions[qi].opts.forEach((_, idx) => {
+    const el = document.getElementById(`opt-${qi}-${idx}`);
+    if (el) { el.classList.remove('selected'); }
+  });
+  const sel = document.getElementById(`opt-${qi}-${oi}`);
+  if (sel) sel.classList.add('selected');
+  document.getElementById(`qblock-${qi}`).classList.add('answered');
+  updateProgress();
+}
+
+function onFillInput(qi, val) {
+  userAnswers[qi] = val.trim();
+  const block = document.getElementById(`qblock-${qi}`);
+  if (val.trim()) block.classList.add('answered');
+  else block.classList.remove('answered');
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = currentExam.questions.length;
+  const answered = userAnswers.filter(a => a !== null && a !== '').length;
+  const pct = (answered / total) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${total} سؤال`;
+  document.getElementById('answeredCount').textContent = `${answered} پاسخ داده شده`;
+  document.getElementById('liveScore').textContent = answered;
+}
+
+function showAllAnswers() {
+  revealed = true;
+  const questions = currentExam.questions;
+  questions.forEach((q, i) => {
+    const block = document.getElementById(`qblock-${i}`);
+    const fb = document.getElementById(`fb-${i}`);
+    const fbDe = document.getElementById(`fb-de-${i}`);
+    const fbFa = document.getElementById(`fb-fa-${i}`);
+    let isCorrect = false;
+
+    if (q.type === 'mc') {
+      const userAns = userAnswers[i];
+      questions[i].opts.forEach((_, oi) => {
+        const el = document.getElementById(`opt-${i}-${oi}`);
+        if (!el) return;
+        if (oi === q.ans) { el.classList.add('correct-ans'); el.classList.remove('selected','wrong-ans'); }
+        else if (oi === userAns && oi !== q.ans) { el.classList.add('wrong-ans'); el.classList.remove('selected'); }
+      });
+      isCorrect = userAns === q.ans;
+    } else {
+      const inp = document.getElementById(`fill-${i}`);
+      const userVal = (userAnswers[i] || '').toLowerCase().trim();
+      const correct = q.ans.toLowerCase().trim();
+      isCorrect = userVal === correct;
+      if (inp) {
+        inp.disabled = true;
+        inp.classList.add(isCorrect ? 'correct-inp' : 'wrong-inp');
+        if (!isCorrect) inp.value = `${userAnswers[i] || '(پاسخ داده نشد)'} → ✓ ${q.ans}`;
+      }
+    }
+
+    block.classList.remove('answered');
+    block.classList.add(isCorrect ? 'correct' : 'wrong');
+    fbDe.textContent = `✓ ${q.exp}`;
+    fbFa.textContent = q.expFa;
+    fb.className = `feedback-box show ${isCorrect ? 'correct' : 'wrong'}`;
+  });
+}
+
+function submitExam() {
+  showAllAnswers();
+  clearInterval(timerInterval);
+
+  const questions = currentExam.questions;
+  let correct = 0;
+  questions.forEach((q, i) => {
+    if (q.type === 'mc' && userAnswers[i] === q.ans) correct++;
+    else if (q.type === 'fill') {
+      const uv = (userAnswers[i] || '').toLowerCase().trim();
+      if (uv === q.ans.toLowerCase().trim()) correct++;
+    }
+  });
+
+  const total = questions.length;
+  const pct = Math.round((correct / total) * 100);
+
+  document.getElementById('scoreNum').textContent = correct;
+  document.getElementById('scoreTotalDisp').textContent = `از ${total}`;
+  document.getElementById('resultTitle').textContent = currentExam.title;
+
+  const badge = document.getElementById('gradeBadge');
+  const msg = document.getElementById('resultMsg');
+  if (pct >= 80) {
+    badge.textContent = 'عالی — قبول ✓'; badge.className = 'grade-badge grade-pass';
+    msg.textContent = 'آفرین! سطح A1.1 رو خوب بلدی. آماده ادامه یادگیری هستی!';
+  } else if (pct >= 60) {
+    badge.textContent = 'متوسط — نیاز به تمرین'; badge.className = 'grade-badge grade-good';
+    msg.textContent = 'بد نبود! ولی هنوز جاهایی هست که باید تقویت بشه.';
+  } else {
+    badge.textContent = 'ضعیف — مرور کن'; badge.className = 'grade-badge grade-fail';
+    msg.textContent = 'نگران نباش! جواب‌های اشتباه رو مرور کن و دوباره تمرین کن.';
+  }
+
+  // Breakdown by section
+  const secScores = currentExam.sections.map(() => ({correct:0, total:0}));
+  questions.forEach((q, i) => {
+    secScores[q.section].total++;
+    let ok = false;
+    if (q.type === 'mc' && userAnswers[i] === q.ans) ok = true;
+    else if (q.type === 'fill' && (userAnswers[i]||'').toLowerCase().trim() === q.ans.toLowerCase().trim()) ok = true;
+    if (ok) secScores[q.section].correct++;
+  });
+
+  const breakdown = document.getElementById('breakdownContainer');
+  breakdown.innerHTML = '<div style="padding:10px 16px;font-size:13px;font-weight:700;color:var(--blue);border-bottom:1px solid var(--border)">نتیجه بخش‌ها</div>';
+  currentExam.sections.forEach((sec, si) => {
+    const sc = secScores[si];
+    const p = sc.total ? Math.round((sc.correct/sc.total)*100) : 0;
+    const cls = p>=80 ? 'bs-good' : p>=60 ? 'bs-mid' : 'bs-bad';
+    breakdown.innerHTML += `<div class="breakdown-row">
+      <span class="breakdown-icon">${sec.icon}</span>
+      <span class="breakdown-label">${sec.name}</span>
+      <span class="breakdown-score ${cls}">${sc.correct}/${sc.total} (${p}%)</span>
+    </div>`;
+  });
+
+  // Wrong answers summary
+  const wrongList = document.getElementById('wrongAnswersList');
+  const wrongs = questions.filter((q,i) => {
+    if (q.type === 'mc') return userAnswers[i] !== q.ans;
+    return (userAnswers[i]||'').toLowerCase().trim() !== q.ans.toLowerCase().trim();
+  });
+  if (!wrongs.length) {
+    wrongList.innerHTML = '<p style="color:var(--green);font-size:13px">🎉 همه سؤالات رو درست جواب دادی!</p>';
+  } else {
+    wrongList.innerHTML = wrongs.map(q => `
+      <div style="margin-bottom:10px;padding:8px 12px;background:var(--red-light);border-radius:8px;border-right:3px solid var(--red)">
+        <div style="font-size:12px;color:var(--red);font-weight:600;margin-bottom:3px;direction:${q.de?'ltr':'rtl'};text-align:${q.de?'left':'right'};font-family:${q.de?'Arial':'inherit'}">${q.q}</div>
+        <div style="font-size:12px;direction:ltr;text-align:left;font-family:Arial;color:var(--green);font-weight:600">✓ ${q.ans || q.opts[q.ans]}</div>
+        <div style="font-size:11px;color:#666;margin-top:2px">${q.expFa}</div>
+      </div>`).join('');
+  }
+
+  showScreen('results');
+}
+
+function confirmEnd() {
+  if (confirm('آزمون رو تموم می‌کنی؟')) submitExam();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const m = Math.floor(timeLeft / 60).toString().padStart(2,'0');
+    const s = (timeLeft % 60).toString().padStart(2,'0');
+    const el = document.getElementById('timerDisplay');
+    el.textContent = `${m}:${s}`;
+    el.className = 'timer' + (timeLeft <= 300 ? (timeLeft <= 60 ? ' danger' : ' warning') : '');
+    if (timeLeft <= 0) { clearInterval(timerInterval); submitExam(); }
+  }, 1000);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function goHome() {
+  clearInterval(timerInterval);
+  showScreen('home');
+}
+
+function retakeExam() {
+  const idx = EXAMS.indexOf(currentExam);
+  startExam(idx);
+}
+
+// Init
+document.getElementById('home').classList.add('active');
+</script>
+</body>
+</html>
